@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUp, Check, Copy, ExternalLink, Mail, MapPin, Phone, RotateCcw } from 'lucide-react';
+import { ArrowUp, Check, Copy, ExternalLink, Mail, MapPin, Phone, RotateCcw, Sparkles } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { MiniVoxelCube } from '../MiniVoxelCube';
 import { MineableRelicBlock } from '../MineableRelicBlock';
@@ -8,8 +8,16 @@ import { EmeraldPixelIcon } from '../../utils/mcIcons';
 import { mcAudio } from '../../utils/mcAudio';
 
 export const EndBiome: React.FC = () => {
-  const { blocksBrokenCount, xpLevel, inventory, respawnAll, jumpToBiome, unlockAdvancement } =
-    useMinecraftGame();
+  const {
+    blocksBrokenCount,
+    blocksPlacedCount,
+    xpLevel,
+    inventory,
+    respawnAll,
+    jumpToBiome,
+    launchFireworks,
+    unlockAdvancement,
+  } = useMinecraftGame();
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = () => {
@@ -181,6 +189,10 @@ export const EndBiome: React.FC = () => {
                   <span className="text-[#4aedd9]">{blocksBrokenCount}</span>
                 </div>
                 <div className="flex justify-between border-b border-white/10 pb-1">
+                  <span className="text-white/70">3D Blocks Placed</span>
+                  <span className="text-[#a8ff75]">{blocksPlacedCount}</span>
+                </div>
+                <div className="flex justify-between border-b border-white/10 pb-1">
                   <span className="text-white/70">Chest Loot Drops</span>
                   <span className="text-[#ffe875]">{totalDrops}</span>
                 </div>
@@ -191,6 +203,14 @@ export const EndBiome: React.FC = () => {
               </div>
 
               <div className="mt-5 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => launchFireworks(7)}
+                  className="mc-btn mc-btn-emerald flex w-full items-center justify-center gap-2 px-4 py-2 font-pixel text-[9px]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>LAUNCH VICTORY FIREWORKS</span>
+                </button>
                 <button
                   type="button"
                   onClick={respawnAll}

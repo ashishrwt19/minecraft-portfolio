@@ -29,11 +29,13 @@ export const MinecraftCursor: React.FC = () => {
   const [isClickable, setIsClickable] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia('(pointer: fine)');
-    setIsPointerFine(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsPointerFine(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const update = () => {
+      const fine = window.matchMedia('(pointer: fine)').matches;
+      setIsPointerFine(fine && window.innerWidth >= 768);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
   }, []);
 
   useEffect(() => {

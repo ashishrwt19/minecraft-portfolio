@@ -4,6 +4,9 @@ import { MinecraftWorldCanvas } from './components/MinecraftWorldCanvas';
 import { MinecraftCursor } from './components/MinecraftCursor';
 import { ParticleCanvas } from './components/ParticleCanvas';
 import { GameHud } from './components/GameHud';
+import { MinecraftChat } from './components/MinecraftChat';
+import { ResumeBookModal } from './components/ResumeBookModal';
+import { AdvancementsModal } from './components/AdvancementsModal';
 import { TitleIntro } from './components/TitleIntro';
 import { SpawnBiome } from './components/biomes/SpawnBiome';
 import { ForestBiome } from './components/biomes/ForestBiome';
@@ -70,6 +73,11 @@ const WorldJourneyShell: React.FC = () => {
 
       {/* Persistent Minecraft Game HUD, Hotbar, Status Bars, Inventory Chest & Advancements */}
       <GameHud />
+
+      {/* Interactive Slash-Command Chat, Written-Book Resume & Trophy Tracker */}
+      <MinecraftChat />
+      <ResumeBookModal />
+      <AdvancementsModal />
 
       {/* Scrollable 6-Biome Resume World (empty margins let clicks pass right into the 3D voxel world!) */}
       <main

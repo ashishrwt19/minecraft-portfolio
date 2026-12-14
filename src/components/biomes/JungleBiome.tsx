@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Hammer, Sparkles } from 'lucide-react';
 import { CRAFTING_RECIPES, PROFILE } from '../../data/profile';
 import { MiniVoxelCube } from '../MiniVoxelCube';
@@ -44,16 +44,29 @@ const SKILL_ENCHANT_TIERS: EnchantTier[] = [
 ];
 
 export const JungleBiome: React.FC = () => {
-  const { unlockAdvancement, spawnParticles } = useMinecraftGame();
+  const { unlockAdvancement, spawnParticles, enchantAllNonce } = useMinecraftGame();
   const [selectedRecipeIdx, setSelectedRecipeIdx] = useState(0);
   const [activeDomainIdx, setActiveDomainIdx] = useState(0);
   const [slottedSkill, setSlottedSkill] = useState<string>(PROFILE.skills[0].skills[0]);
+  const altarRef = useRef<HTMLDivElement | null>(null);
   const [enchantedMap, setEnchantedMap] = useState<Record<string, EnchantTier>>({
     Angular: SKILL_ENCHANT_TIERS[2],
     'Node.js': SKILL_ENCHANT_TIERS[2],
     'React Native': SKILL_ENCHANT_TIERS[1],
     'Product Ownership': SKILL_ENCHANT_TIERS[2],
   });
+
+  // React to /enchant all slash command from Minecraft Chat!
+  useEffect(() => {
+    if (enchantAllNonce === 0) return;
+    const all: Record<string, EnchantTier> = {};
+    PROFILE.skills.forEach((g) => {
+      g.skills.forEach((s) => {
+        all[s] = SKILL_ENCHANT_TIERS[2];
+      });
+    });
+    setEnchantedMap(all);
+  }, [enchantAllNonce]);
 
   const recipe = CRAFTING_RECIPES[selectedRecipeIdx];
   const activeGroup = PROFILE.skills[activeDomainIdx];
@@ -112,14 +125,16 @@ export const JungleBiome: React.FC = () => {
           <div
             data-mc-material="crafting_table"
             data-mc-label="Crafting Stronghold Banner"
-            className="mc-hud-panel flex items-center gap-4 border-[#5ee84b]/50 px-5 py-3"
+            className="mc-hud-panel flex items-center gap-3 border-[#5ee84b]/50 px-3.5 py-2.5 sm:gap-4 sm:px-5 sm:py-3"
           >
-            <MiniVoxelCube topKey="enchanting_table_top" sideKey="enchanting_table_side" size={38} />
-            <div>
-              <p className="font-pixel text-[9px] tracking-widest text-[#6ee854]">
-                BIOME 04 · LUSH CRAFTING STRONGHOLD
+            <div className="shrink-0">
+              <MiniVoxelCube topKey="enchanting_table_top" sideKey="enchanting_table_side" size={34} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-pixel text-[8px] leading-relaxed tracking-wider text-[#6ee854] sm:text-[9px]">
+                BIOME 04 · LUSH STRONGHOLD
               </p>
-              <h2 className="mt-1 font-pixel text-lg text-white sm:text-2xl">
+              <h2 className="mt-1 font-pixel text-sm leading-snug text-white sm:text-2xl">
                 ENCHANTING TABLE &amp; WORKBENCH
               </h2>
             </div>
@@ -139,9 +154,10 @@ export const JungleBiome: React.FC = () => {
         {/* PART 1: AUTHENTIC MINECRAFT ENCHANTING TABLE + SKILL INVENTORY    */}
         {/* ================================================================= */}
         <div
+          ref={altarRef}
           data-mc-material="obsidian"
           data-mc-label="Skill Enchanting Table"
-          className="mb-6 border-4 border-[#1b1b20] bg-[#c6c6c6] p-4 text-[#262626] shadow-[inset_3px_3px_0_#ffffff,inset_-3px_-3px_0_#555555,0_14px_0_rgba(0,0,0,0.75)] sm:p-6"
+          className="mb-6 border-4 border-[#1b1b20] bg-[#c6c6c6] p-3 text-[#262626] shadow-[inset_3px_3px_0_#ffffff,inset_-3px_-3px_0_#555555,0_14px_0_rgba(0,0,0,0.75)] sm:p-6"
         >
           {/* Enchanting Table Header */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#7c7c7c] pb-3">
@@ -327,6 +343,9 @@ export const JungleBiome: React.FC = () => {
                       onClick={() => {
                         mcAudio.playClick();
                         setSlottedSkill(skill);
+                        if (window.innerWidth < 768) {
+                          altarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
                       }}
                       className={`mc-enchant-slot group relative flex flex-col items-center justify-center border-2 px-2.5 py-3 text-center transition-all ${
                         isSlotted

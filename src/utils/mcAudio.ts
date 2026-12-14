@@ -1,15 +1,21 @@
 /**
- * Synthesized Minecraft-inspired Web Audio SFX engine.
- * Zero external audio assets needed — works offline and cleanly handles mute toggling.
+ * Synthesized Minecraft-inspired Web Audio SFX & Ambient Note Block Music Engine.
+ * Zero external audio assets needed — works completely offline.
  */
 class MinecraftAudioEngine {
   private ctx: AudioContext | null = null;
   public enabled = true;
+  public musicPlaying = false;
+  private musicTimer: number | null = null;
+  private stepIdx = 0;
 
-  private ensureContext(): AudioContext | null {
-    if (!this.enabled || typeof window === 'undefined') return null;
+  private ensureContext(forceForMusic = false): AudioContext | null {
+    if (!forceForMusic && !this.enabled) return null;
+    if (typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
@@ -24,10 +30,12 @@ class MinecraftAudioEngine {
     filterFreq: number,
     filterType: BiquadFilterType,
     volume: number,
-    q = 1.2
+    q = 1.2,
+    delay = 0
   ) {
     const ctx = this.ensureContext();
     if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
     const sampleCount = Math.floor(ctx.sampleRate * duration);
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -39,17 +47,17 @@ class MinecraftAudioEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = filterType;
-    filter.frequency.setValueAtTime(filterFreq, ctx.currentTime);
-    filter.Q.setValueAtTime(q, ctx.currentTime);
+    filter.frequency.setValueAtTime(filterFreq, t0);
+    filter.Q.setValueAtTime(q, t0);
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(volume, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    gain.gain.setValueAtTime(volume, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
 
     source.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
-    source.start();
+    source.start(t0);
   }
 
   private playTone(
@@ -75,7 +83,79 @@ class MinecraftAudioEngine {
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t0);
-    osc.stop(t0 + duration + 0.01);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  private playPianoNote(freq: number, duration: number, volume: number, delay = 0) {
+    const ctx = this.ensureContext(true);
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, t0);
+    osc2.frequency.setValueAtTime(freq * 2, t0);
+
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, t0);
+    g1.gain.linearRampToValueAtTime(volume, t0 + 0.045);
+    g1.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+
+    g2.gain.setValueAtTime(0.0001, t0);
+    g2.gain.linearRampToValueAtTime(volume * 0.16, t0 + 0.03);
+    g2.gain.exponentialRampToValueAtTime(0.0005, t0 + duration * 0.55);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(ctx.destination);
+    g2.connect(ctx.destination);
+
+    osc1.start(t0);
+    osc2.start(t0);
+    osc1.stop(t0 + duration + 0.05);
+    osc2.stop(t0 + duration + 0.05);
+  }
+
+  public startMusic() {
+    if (this.musicPlaying) return;
+    this.musicPlaying = true;
+    // Warm C418-inspired D-major / Lydian ambient Minecraft piano phrases
+    const chords: number[][] = [
+      [293.66, 369.99, 440.0, 587.33], // Dmaj
+      [220.0, 329.63, 440.0, 554.37], // Amaj
+      [246.94, 369.99, 493.88, 587.33], // Bm7
+      [196.0, 293.66, 392.0, 493.88], // Gmaj
+    ];
+    const melody = [587.33, 659.25, 739.99, 880.0, 739.99, 659.25, 587.33, 493.88];
+
+    const playStep = () => {
+      if (!this.musicPlaying) return;
+      const chord = chords[this.stepIdx % chords.length];
+      chord.forEach((f, idx) => {
+        this.playPianoNote(f, 3.6, 0.034, idx * 0.22);
+      });
+      if (this.stepIdx % 2 === 0) {
+        const m1 = melody[(this.stepIdx * 2) % melody.length];
+        const m2 = melody[(this.stepIdx * 2 + 2) % melody.length];
+        this.playPianoNote(m1, 2.2, 0.028, 1.15);
+        this.playPianoNote(m2, 2.5, 0.024, 1.95);
+      }
+      this.stepIdx++;
+    };
+
+    playStep();
+    this.musicTimer = window.setInterval(playStep, 3400);
+  }
+
+  public stopMusic() {
+    this.musicPlaying = false;
+    if (this.musicTimer !== null) {
+      window.clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
   }
 
   public playHit(group: 'stone' | 'dirt' | 'foliage' | 'wood' | 'crystal') {
@@ -141,6 +221,27 @@ class MinecraftAudioEngine {
 
   public playClick() {
     this.playTone(460, 320, 0.04, 'square', 0.055);
+  }
+
+  public playTeleport() {
+    this.playTone(320, 880, 0.2, 'sine', 0.09);
+    this.playTone(480, 1280, 0.18, 'triangle', 0.06, 0.05);
+  }
+
+  public playCommand() {
+    this.playTone(620, 920, 0.07, 'square', 0.05);
+    this.playTone(920, 1180, 0.08, 'square', 0.04, 0.06);
+  }
+
+  public playFireworkLaunch() {
+    this.playTone(420, 1360, 0.34, 'sine', 0.055);
+    this.playNoiseBurst(0.28, 2200, 'bandpass', 0.07, 2.2);
+  }
+
+  public playFireworkBurst() {
+    this.playNoiseBurst(0.22, 680, 'lowpass', 0.22, 0.7);
+    this.playNoiseBurst(0.16, 2600, 'highpass', 0.11, 1.5, 0.06);
+    this.playTone(220, 65, 0.18, 'triangle', 0.12);
   }
 
   public playAdvancement() {

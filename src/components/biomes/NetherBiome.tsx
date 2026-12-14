@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ExternalLink, Flame, Server } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { MiniVoxelCube } from '../MiniVoxelCube';
@@ -18,6 +18,7 @@ const CATEGORIES = [
 export const NetherBiome: React.FC = () => {
   const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>('All');
   const [selectedId, setSelectedId] = useState<string>(PROFILE.projects[0].id);
+  const previewRef = useRef<HTMLDivElement | null>(null);
 
   const visibleProjects = useMemo(() => {
     if (filter === 'All') return PROFILE.projects;
@@ -102,6 +103,9 @@ export const NetherBiome: React.FC = () => {
                     onClick={() => {
                       mcAudio.playClick();
                       setSelectedId(proj.id);
+                      if (window.innerWidth < 1024) {
+                        previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                      }
                     }}
                     className={`flex w-full items-center gap-3 border-2 p-2.5 text-left transition-all ${
                       isSelected
@@ -151,9 +155,10 @@ export const NetherBiome: React.FC = () => {
 
           {/* Right: Active Realm World Preview Panel */}
           <div
+            ref={previewRef}
             data-mc-material={activeProject.material}
             data-mc-label={activeProject.title}
-            className="flex flex-col justify-between border-4 border-[#4d1e2b] bg-[#140a0e]/95 p-6 shadow-[0_12px_0_rgba(0,0,0,0.75)] lg:col-span-7"
+            className="flex flex-col justify-between border-4 border-[#4d1e2b] bg-[#140a0e]/95 p-4 shadow-[0_12px_0_rgba(0,0,0,0.75)] sm:p-6 lg:col-span-7"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">

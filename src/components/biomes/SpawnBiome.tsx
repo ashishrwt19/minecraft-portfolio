@@ -40,21 +40,21 @@ export const SpawnBiome: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="mc-logo-title font-pixel text-4xl leading-[1.15] tracking-wider text-[#e8e8e8] sm:text-6xl md:text-7xl">
+          <h1 className="mc-logo-title font-pixel text-3xl leading-[1.15] tracking-wider text-[#e8e8e8] sm:text-6xl md:text-7xl">
             <span className="block">ASHISH</span>
             <span className="block text-[#7dff6b]">RAWAT</span>
           </h1>
 
           {/* Classic Minecraft Angled Bouncing Yellow Splash Text — clean bottom-right corner */}
           <div className="mc-splash-bounce pointer-events-none mt-2 sm:absolute sm:-bottom-1 sm:-right-10 sm:mt-0">
-            <span className="font-pixel text-[10px] text-[#ffff55] drop-shadow-[2px_2px_0_#3f3f00] sm:text-xs">
+            <span className="font-pixel text-[9px] text-[#ffff55] drop-shadow-[2px_2px_0_#3f3f00] sm:text-xs">
               {SPLASH_TEXTS[splashIdx]}
             </span>
           </div>
         </div>
 
         {/* Crisp Role & Tagline Sub-banner */}
-        <p className="mt-7 max-w-xl border-2 border-black/75 bg-[#0e141b]/75 px-4 py-2 font-mc text-xl text-white shadow-[0_4px_0_rgba(0,0,0,0.55)] backdrop-blur-xs sm:text-2xl">
+        <p className="mt-5 max-w-xl border-2 border-black/75 bg-[#0e141b]/78 px-3.5 py-2 font-mc text-lg text-white shadow-[0_4px_0_rgba(0,0,0,0.55)] backdrop-blur-xs sm:mt-7 sm:px-4 sm:text-2xl">
           {PROFILE.role} — <span className="text-[#ffe88a]">{PROFILE.hero.italicTagline}</span>
         </p>
 

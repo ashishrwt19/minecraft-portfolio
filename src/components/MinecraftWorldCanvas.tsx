@@ -128,27 +128,37 @@ export const MinecraftWorldCanvas: React.FC = () => {
   const {
     freeRoam,
     dayTime,
+    weather,
+    touchActionMode,
     respawnNonce,
     setHoverInfo,
     breakBlock,
+    registerBlockPlaced,
     triggerSwing,
   } = useMinecraftGame();
 
   const freeRoamRef = useRef(freeRoam);
   const dayTimeRef = useRef(dayTime);
+  const weatherRef = useRef(weather);
+  const touchActionRef = useRef(touchActionMode);
   const setHoverRef = useRef(setHoverInfo);
   const breakBlockRef = useRef(breakBlock);
+  const registerPlacedRef = useRef(registerBlockPlaced);
   const triggerSwingRef = useRef(triggerSwing);
 
   freeRoamRef.current = freeRoam;
   dayTimeRef.current = dayTime;
+  weatherRef.current = weather;
+  touchActionRef.current = touchActionMode;
   setHoverRef.current = setHoverInfo;
   breakBlockRef.current = breakBlock;
+  registerPlacedRef.current = registerBlockPlaced;
   triggerSwingRef.current = triggerSwing;
 
   const hiddenVoxelsRef = useRef<VoxelRecord[]>([]);
+  const placedVoxelsRef = useRef<VoxelRecord[]>([]);
 
-  // Restore all mined 3D blocks when respawnNonce changes
+  // Restore all mined 3D blocks and clear custom placed blocks when respawnNonce changes
   useEffect(() => {
     if (respawnNonce === 0) return;
     hiddenVoxelsRef.current.forEach((rec) => {
@@ -156,6 +166,11 @@ export const MinecraftWorldCanvas: React.FC = () => {
       rec.mesh.scale.set(1, 1, 1);
     });
     hiddenVoxelsRef.current = [];
+    placedVoxelsRef.current.forEach((rec) => {
+      rec.mesh.visible = false;
+      rec.mesh.parent?.remove(rec.mesh);
+    });
+    placedVoxelsRef.current = [];
   }, [respawnNonce]);
 
   useEffect(() => {
@@ -178,7 +193,8 @@ export const MinecraftWorldCanvas: React.FC = () => {
       antialias: false,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    const isNarrow = window.innerWidth < 768;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isNarrow ? 1.35 : 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
@@ -638,6 +654,144 @@ export const MinecraftWorldCanvas: React.FC = () => {
     scene.add(dustPoints);
 
     // =========================================================================
+    // ANIMATED 3D VOXEL MOBS ACROSS BIOMES (Sheep, Bee, Villager, Minecart, Ghast, Ender Dragon!)
+    // =========================================================================
+    const solidMat = (color: string) => new THREE.MeshLambertMaterial({ color });
+
+    // 1. Overworld Voxel Sheep
+    const sheepGroup = new THREE.Group();
+    const sheepWool = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 2.0), solidMat('#f2f0ea'));
+    sheepWool.position.set(0, 1.15, 0);
+    const sheepHead = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.85, 0.9), solidMat('#d9b69a'));
+    sheepHead.position.set(0, 1.5, 1.2);
+    sheepGroup.add(sheepWool, sheepHead);
+    [[-0.45, -0.6], [0.45, -0.6], [-0.45, 0.6], [0.45, 0.6]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.75, 0.32), solidMat('#c4a084'));
+      leg.position.set(lx, 0.38, lz);
+      sheepGroup.add(leg);
+    });
+    sheepGroup.position.set(-7.5, 1.0, -2.5);
+    scene.add(sheepGroup);
+
+    // 2. Overworld Voxel Bee
+    const beeGroup = new THREE.Group();
+    const beeBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 0.95), solidMat('#f5c936'));
+    const beeStripe = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.57, 0.25), solidMat('#2b2016'));
+    const beeWingL = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.45), solidMat('#e6f7ff'));
+    beeWingL.position.set(-0.5, 0.35, 0);
+    const beeWingR = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.45), solidMat('#e6f7ff'));
+    beeWingR.position.set(0.5, 0.35, 0);
+    beeGroup.add(beeBody, beeStripe, beeWingL, beeWingR);
+    beeGroup.position.set(-5.5, 5.4, -5);
+    scene.add(beeGroup);
+
+    // 3. Village Librarian Villager
+    const villagerGroup = new THREE.Group();
+    const vRobe = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.75), solidMat('#6b4426'));
+    vRobe.position.set(0, 1.2, 0);
+    const vApron = new THREE.Mesh(new THREE.BoxGeometry(1.14, 1.2, 0.78), solidMat('#e8e2d0'));
+    vApron.position.set(0, 1.05, 0.02);
+    const vHead = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.95), solidMat('#c79470'));
+    vHead.position.set(0, 2.75, 0);
+    const vHat = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.38, 1.06), solidMat('#a82828'));
+    vHat.position.set(0, 3.45, 0);
+    const vNose = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.45, 0.28), solidMat('#b5825e'));
+    vNose.position.set(0, 2.55, 0.54);
+    villagerGroup.add(vRobe, vApron, vHead, vHat, vNose);
+    villagerGroup.position.set(-5.2, 1.0, -40);
+    villagerGroup.rotation.y = 0.55;
+    scene.add(villagerGroup);
+
+    // 4. Cavern Minecart
+    const minecartGroup = new THREE.Group();
+    const cartBase = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 2.1), solidMat('#636873'));
+    cartBase.position.set(0, 0.5, 0);
+    const cartGem = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.7, 0.9),
+      makeFaceMat('diamond_ore', '#4aedd9', 0.4)
+    );
+    cartGem.position.set(0, 1.05, 0);
+    minecartGroup.add(cartBase, cartGem);
+    minecartGroup.position.set(0, 1.1, -82);
+    scene.add(minecartGroup);
+
+    // 5. Nether Floating Ghast
+    const ghastGroup = new THREE.Group();
+    const ghastCube = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.4, 3.4), solidMat('#ececec'));
+    ghastGroup.add(ghastCube);
+    const gEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.1), solidMat('#2e2024'));
+    gEyeL.position.set(-0.75, 0.3, 1.72);
+    const gEyeR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.1), solidMat('#2e2024'));
+    gEyeR.position.set(0.75, 0.3, 1.72);
+    const gMouth = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.1), solidMat('#8f2020'));
+    gMouth.position.set(0, -0.65, 1.72);
+    ghastGroup.add(gEyeL, gEyeR, gMouth);
+    for (let tx = -1.1; tx <= 1.1; tx += 1.1) {
+      for (let tz = -0.9; tz <= 0.9; tz += 0.9) {
+        const tent = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.2, 0.35), solidMat('#dcdcdc'));
+        tent.position.set(tx, -2.6, tz);
+        ghastGroup.add(tent);
+      }
+    }
+    ghastGroup.position.set(-9, 10.5, -166);
+    scene.add(ghastGroup);
+
+    // 6. Articulated 3D Voxel Ender Dragon circling The End Citadel!
+    const dragonGroup = new THREE.Group();
+    const dBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.6, 5.2), solidMat('#14121a'));
+    const dSpine = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 4.4), solidMat('#4b4757'));
+    dSpine.position.set(0, 0.95, 0);
+    const dHead = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 2.0), solidMat('#1a1721'));
+    dHead.position.set(0, 0.25, 3.4);
+    const dEyeL = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.24, 0.2),
+      new THREE.MeshBasicMaterial({ color: '#e85cff' })
+    );
+    dEyeL.position.set(-0.55, 0.45, 4.35);
+    const dEyeR = dEyeL.clone();
+    dEyeR.position.x = 0.55;
+    const dTail = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 4.4), solidMat('#14121a'));
+    dTail.position.set(0, -0.1, -4.6);
+
+    const wingPivotL = new THREE.Group();
+    wingPivotL.position.set(-0.95, 0.4, 0.3);
+    const dWingL = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.2, 2.8), solidMat('#221d2b'));
+    dWingL.position.set(-3.4, 0, 0);
+    wingPivotL.add(dWingL);
+
+    const wingPivotR = new THREE.Group();
+    wingPivotR.position.set(0.95, 0.4, 0.3);
+    const dWingR = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.2, 2.8), solidMat('#221d2b'));
+    dWingR.position.set(3.4, 0, 0);
+    wingPivotR.add(dWingR);
+
+    dragonGroup.add(dBody, dSpine, dHead, dEyeL, dEyeR, dTail, wingPivotL, wingPivotR);
+    dragonGroup.position.set(0, 15, -204);
+    scene.add(dragonGroup);
+
+    // =========================================================================
+    // 3D WEATHER SYSTEM (Rain Streaks & Gentle Voxel Snowflakes)
+    // =========================================================================
+    const weatherCount = 420;
+    const weatherGeo = new THREE.BufferGeometry();
+    const weatherPos = new Float32Array(weatherCount * 3);
+    for (let i = 0; i < weatherCount; i++) {
+      weatherPos[i * 3] = (Math.random() - 0.5) * 44;
+      weatherPos[i * 3 + 1] = Math.random() * 24;
+      weatherPos[i * 3 + 2] = (Math.random() - 0.5) * 44;
+    }
+    weatherGeo.setAttribute('position', new THREE.BufferAttribute(weatherPos, 3));
+    const weatherMat = new THREE.PointsMaterial({
+      color: '#bfe3ff',
+      size: 0.34,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const weatherPoints = new THREE.Points(weatherGeo, weatherMat);
+    weatherPoints.visible = false;
+    scene.add(weatherPoints);
+
+    // =========================================================================
     // 3D SELECTION WIREFRAME BOX (Minecraft Black Block Outline)
     // =========================================================================
     const selectionEdges = new THREE.LineSegments(
@@ -686,6 +840,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
     const mouseNdc = new THREE.Vector2(-2, -2);
     const parallax = { x: 0, y: 0 };
     let hoveredRecord: VoxelRecord | null = null;
+    let hoveredNormal: THREE.Vector3 | null = null;
 
     // Free-roam camera state
     const keys = new Set<string>();
@@ -755,10 +910,11 @@ export const MinecraftWorldCanvas: React.FC = () => {
       raycaster.setFromCamera(mouseNdc, camera);
       const visibleMeshes = voxels.filter((v) => v.mesh.visible).map((v) => v.mesh);
       const hits = raycaster.intersectObjects(visibleMeshes, false);
-      if (hits.length > 0 && hits[0].distance < 48) {
+      if (hits.length > 0 && hits[0].distance < 52) {
         const rec = hits[0].object.userData.voxelRecord as VoxelRecord | undefined;
         if (rec) {
           hoveredRecord = rec;
+          hoveredNormal = hits[0].face?.normal?.clone() ?? null;
           selectionEdges.position.copy(rec.mesh.position);
           selectionEdges.visible = true;
           setHoverRef.current(rec.material, `3D ${rec.label}`);
@@ -767,6 +923,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
       }
       selectionEdges.visible = false;
       hoveredRecord = null;
+      hoveredNormal = null;
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -787,14 +944,51 @@ export const MinecraftWorldCanvas: React.FC = () => {
 
       const topEl = document.elementFromPoint(e.clientX, e.clientY);
       const overCanvas = topEl === renderer.domElement || freeRoamRef.current;
-      if (!overCanvas || !hoveredRecord || !hoveredRecord.mesh.visible) return;
+      if (!overCanvas) return;
+
+      // Support single-tap raycasting on touch devices where pointermove didn't fire beforehand
+      let targetRec = hoveredRecord;
+      let targetNorm = hoveredNormal;
+      if (!targetRec) {
+        mouseNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseNdc, camera);
+        const visibleMeshes = voxels.filter((v) => v.mesh.visible).map((v) => v.mesh);
+        const hits = raycaster.intersectObjects(visibleMeshes, false);
+        if (hits.length > 0 && hits[0].distance < 52) {
+          targetRec = (hits[0].object.userData.voxelRecord as VoxelRecord) ?? null;
+          targetNorm = hits[0].face?.normal?.clone() ?? null;
+        }
+      }
+      if (!targetRec || !targetRec.mesh.visible) return;
+
+      // In Free-Roam Touch Build mode, tapping places a new 3D block!
+      if (freeRoamRef.current && touchActionRef.current === 'build' && targetNorm) {
+        const newPos = targetRec.mesh.position.clone().addScaledVector(targetNorm, 2);
+        const placedMesh = new THREE.Mesh(boxGeo, getBlockMaterial(targetRec.material));
+        placedMesh.position.copy(newPos);
+        const placedRecord: VoxelRecord = {
+          mesh: placedMesh,
+          material: targetRec.material,
+          label: `Placed ${targetRec.label}`,
+          originPos: newPos.clone(),
+        };
+        placedMesh.userData.voxelRecord = placedRecord;
+        worldGroup.add(placedMesh);
+        voxels.push(placedRecord);
+        placedVoxelsRef.current.push(placedRecord);
+        triggerSwingRef.current(false);
+        registerPlacedRef.current();
+        return;
+      }
 
       // Mine the 3D block!
-      const rec = hoveredRecord;
+      const rec = targetRec;
       rec.mesh.visible = false;
       hiddenVoxelsRef.current.push(rec);
       selectionEdges.visible = false;
       hoveredRecord = null;
+      hoveredNormal = null;
 
       const spec = getMaterialSpec(rec.material);
       spawn3DDebris(rec.mesh.position, spec.particleColors);
@@ -805,6 +999,13 @@ export const MinecraftWorldCanvas: React.FC = () => {
         clientX: e.clientX,
         clientY: e.clientY,
       });
+    };
+
+    const onDpad = (e: Event) => {
+      const detail = (e as CustomEvent<{ code: string; pressed: boolean }>).detail;
+      if (!detail) return;
+      if (detail.pressed) keys.add(detail.code);
+      else keys.delete(detail.code);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -820,11 +1021,40 @@ export const MinecraftWorldCanvas: React.FC = () => {
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
 
+    // Right-click in 3D world places a new 3D voxel block on the hovered face!
+    const onContextMenu = (e: MouseEvent) => {
+      const topEl = document.elementFromPoint(e.clientX, e.clientY);
+      const overCanvas = topEl === renderer.domElement || freeRoamRef.current;
+      if (!overCanvas || !hoveredRecord || !hoveredNormal) return;
+      e.preventDefault();
+
+      const newPos = hoveredRecord.mesh.position
+        .clone()
+        .addScaledVector(hoveredNormal, 2);
+
+      const placedMesh = new THREE.Mesh(boxGeo, getBlockMaterial(hoveredRecord.material));
+      placedMesh.position.copy(newPos);
+      const placedRecord: VoxelRecord = {
+        mesh: placedMesh,
+        material: hoveredRecord.material,
+        label: `Placed ${hoveredRecord.label}`,
+        originPos: newPos.clone(),
+      };
+      placedMesh.userData.voxelRecord = placedRecord;
+      worldGroup.add(placedMesh);
+      voxels.push(placedRecord);
+      placedVoxelsRef.current.push(placedRecord);
+      triggerSwingRef.current(false);
+      registerPlacedRef.current();
+    };
+
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('mc-dpad', onDpad);
     window.addEventListener('resize', onResize);
 
     // Sync roamPos when entering freeRoam
@@ -909,6 +1139,51 @@ export const MinecraftWorldCanvas: React.FC = () => {
         grp.children[1].rotation.z = t * 0.7;
       });
 
+      // Animate Voxel Mobs across all biomes!
+      sheepGroup.position.x = -7.5 + Math.sin(t * 0.45) * 2.2;
+      sheepGroup.rotation.y = Math.cos(t * 0.45) > 0 ? Math.PI / 2 : -Math.PI / 2;
+      sheepHead.rotation.x = Math.sin(t * 2.4) * 0.18;
+
+      beeGroup.position.x = -5.5 + Math.cos(t * 1.3) * 1.8;
+      beeGroup.position.y = 5.4 + Math.sin(t * 3.8) * 0.35;
+      beeGroup.position.z = -5 + Math.sin(t * 1.1) * 1.5;
+      beeWingL.rotation.z = Math.sin(t * 28) * 0.5;
+      beeWingR.rotation.z = -Math.sin(t * 28) * 0.5;
+
+      villagerGroup.rotation.y = 0.55 + Math.sin(t * 0.9) * 0.35;
+      minecartGroup.position.z = -84 + Math.sin(t * 0.55) * 11;
+
+      ghastGroup.position.y = 10.5 + Math.sin(t * 1.1) * 1.2;
+      ghastGroup.position.x = -8 + Math.cos(t * 0.4) * 4.5;
+
+      // Ender Dragon soaring orbit + wing flaps right in view around The End Citadel
+      const dAngle = t * 0.45;
+      dragonGroup.position.set(
+        Math.cos(dAngle) * 10.5,
+        10.2 + Math.sin(t * 1.4) * 1.2,
+        -203 + Math.sin(dAngle) * 7.5
+      );
+      dragonGroup.rotation.y = -dAngle;
+      wingPivotL.rotation.z = Math.sin(t * 4.5) * 0.58;
+      wingPivotR.rotation.z = -Math.sin(t * 4.5) * 0.58;
+
+      // 3D Weather (Rain / Snow) following camera
+      const wMode = weatherRef.current;
+      weatherPoints.visible = wMode !== 'clear';
+      if (wMode !== 'clear') {
+        weatherMat.color.set(wMode === 'snow' ? '#ffffff' : '#8dc8ff');
+        weatherMat.size = wMode === 'snow' ? 0.38 : 0.24;
+        weatherPoints.position.set(camera.position.x, 0, camera.position.z - 12);
+        const wArr = weatherGeo.attributes.position.array as Float32Array;
+        const fallSpeed = wMode === 'snow' ? 3.5 : 22;
+        for (let i = 0; i < weatherCount; i++) {
+          wArr[i * 3 + 1] -= fallSpeed * dt;
+          if (wMode === 'snow') wArr[i * 3] += Math.sin(t + i) * 0.02;
+          if (wArr[i * 3 + 1] < 0) wArr[i * 3 + 1] = 24;
+        }
+        weatherGeo.attributes.position.needsUpdate = true;
+      }
+
       // Float ambient particles gently upward
       const posArr = dustGeo.attributes.position.array as Float32Array;
       for (let i = 0; i < dustCount; i++) {
@@ -945,8 +1220,10 @@ export const MinecraftWorldCanvas: React.FC = () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('mc-dpad', onDpad);
       window.removeEventListener('resize', onResize);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -958,7 +1235,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
   return (
     <div
       ref={mountRef}
-      className={`fixed inset-0 z-0 ${freeRoam ? 'pointer-events-auto' : 'pointer-events-auto'}`}
+      className={`fixed inset-0 z-0 pointer-events-auto ${freeRoam ? 'touch-none' : ''}`}
     />
   );
 };

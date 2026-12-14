@@ -11,10 +11,18 @@
     scroll-behavior: smooth;
     background-color: #0d1117;
     color: #f5f3ea;
+    overscroll-behavior-y: none;
   }
 
-  /* Hide native OS cursor completely on fine-pointer desktops so the Minecraft tool IS the cursor */
-  @media (pointer: fine) {
+  button,
+  a,
+  [data-mineable="true"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hide native OS cursor completely on desktop fine-pointer screens so the Minecraft tool IS the cursor */
+  @media (pointer: fine) and (min-width: 768px) {
     html,
     body,
     body *,
@@ -275,6 +283,30 @@
 
 .mc-advancement-pop {
   animation: mcAdvancementIn 260ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+/* Minecraft /title Biome Entry Banner Fade */
+@keyframes mcBiomeTitleFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-8px);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03) translateY(-4px);
+  }
+}
+
+.mc-biome-title-fade {
+  animation: mcBiomeTitleFade 1.9s ease forwards;
 }
 
 /* Custom Minecraft scrollbar */

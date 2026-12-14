@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { ParticleBurstDetail } from '../context/MinecraftGameContext';
+import { mcAudio } from '../utils/mcAudio';
 
 interface CubeParticle {
   x: number;
@@ -12,6 +13,7 @@ interface CubeParticle {
   vrot: number;
   life: number;
   maxLife: number;
+  gravity?: number;
 }
 
 interface FloatingText {
@@ -24,6 +26,23 @@ interface FloatingText {
   maxLife: number;
 }
 
+interface FireworkRocket {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  targetY: number;
+  palette: string[];
+}
+
+const FIREWORK_PALETTES = [
+  ['#5ee84b', '#a8ff75', '#ffffff', '#17dd62'],
+  ['#4aedd9', '#8ffff2', '#ffffff', '#2bc7b8'],
+  ['#ff7a45', '#ffe875', '#ff4d4d', '#ffffff'],
+  ['#c084fc', '#e879f9', '#f5d0fe', '#ffffff'],
+  ['#fcee4b', '#ffb830', '#fff79e', '#ffffff'],
+];
+
 export const ParticleCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -35,6 +54,7 @@ export const ParticleCanvas: React.FC = () => {
 
     const particles: CubeParticle[] = [];
     const floats: FloatingText[] = [];
+    const rockets: FireworkRocket[] = [];
     let rafId = 0;
 
     const resize = () => {
@@ -66,6 +86,7 @@ export const ParticleCanvas: React.FC = () => {
           vrot: (Math.random() - 0.5) * 9,
           life: 0,
           maxLife: (detail.xpText ? 0.65 : 0.38) + Math.random() * 0.35,
+          gravity: 680,
         });
       }
 
@@ -93,7 +114,25 @@ export const ParticleCanvas: React.FC = () => {
       }
     };
 
+    const onFireworks = (e: Event) => {
+      const count = (e as CustomEvent<{ count: number }>).detail?.count ?? 5;
+      for (let i = 0; i < count; i++) {
+        window.setTimeout(() => {
+          mcAudio.playFireworkLaunch();
+          rockets.push({
+            x: window.innerWidth * (0.16 + Math.random() * 0.68),
+            y: window.innerHeight + 10,
+            vx: (Math.random() - 0.5) * 75,
+            vy: -(660 + Math.random() * 200),
+            targetY: window.innerHeight * (0.16 + Math.random() * 0.34),
+            palette: FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)],
+          });
+        }, i * 240);
+      }
+    };
+
     window.addEventListener('mc-particles', onBurst);
+    window.addEventListener('mc-fireworks', onFireworks);
 
     let last = performance.now();
     const tick = (now: number) => {
@@ -102,6 +141,56 @@ export const ParticleCanvas: React.FC = () => {
 
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
+      // Update ascending Minecraft Firework Rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+        r.vy *= 0.99;
+
+        // Draw rocket pixel trail spark
+        particles.push({
+          x: r.x,
+          y: r.y + 8,
+          vx: (Math.random() - 0.5) * 35,
+          vy: 40 + Math.random() * 40,
+          size: 4,
+          color: '#fff4b3',
+          rot: 0,
+          vrot: 4,
+          life: 0,
+          maxLife: 0.25,
+          gravity: 120,
+        });
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(r.x - 3, r.y - 6, 6, 12);
+        ctx.fillStyle = '#ff4242';
+        ctx.fillRect(r.x - 3, r.y - 6, 6, 4);
+
+        if (r.y <= r.targetY) {
+          mcAudio.playFireworkBurst();
+          for (let p = 0; p < 44; p++) {
+            const angle = (Math.PI * 2 * p) / 44 + (Math.random() - 0.5) * 0.2;
+            const speed = 90 + Math.random() * 260;
+            particles.push({
+              x: r.x,
+              y: r.y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size: 5 + Math.floor(Math.random() * 5),
+              color: r.palette[p % r.palette.length],
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 10,
+              life: 0,
+              maxLife: 0.85 + Math.random() * 0.55,
+              gravity: 230,
+            });
+          }
+          rockets.splice(i, 1);
+        }
+      }
+
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life += dt;
@@ -109,7 +198,7 @@ export const ParticleCanvas: React.FC = () => {
           particles.splice(i, 1);
           continue;
         }
-        p.vy += 680 * dt; // Gravity
+        p.vy += (p.gravity ?? 680) * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.rot += p.vrot * dt;
@@ -156,6 +245,7 @@ export const ParticleCanvas: React.FC = () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('mc-particles', onBurst);
+      window.removeEventListener('mc-fireworks', onFireworks);
     };
   }, []);
 

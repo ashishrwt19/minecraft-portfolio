@@ -27,7 +27,7 @@ export const MineableRelicBlock: React.FC<MineableRelicBlockProps> = ({
   rewardDetail,
   className = '',
 }) => {
-  const { brokenIds, breakBlock, respawnBlock, triggerSwing, stopSwing, spawnParticles } =
+  const { brokenIds, breakBlock, respawnBlock, triggerSwing, stopSwing, spawnParticles, gameMode } =
     useMinecraftGame();
 
   const isMined = brokenIds.has(id);
@@ -78,7 +78,7 @@ export const MineableRelicBlock: React.FC<MineableRelicBlockProps> = ({
 
     posRef.current = { x: e.clientX, y: e.clientY };
 
-    if (e.shiftKey) {
+    if (e.shiftKey || gameMode === 'creative') {
       triggerSwing(false);
       finishBreak(e.clientX, e.clientY);
       return;
