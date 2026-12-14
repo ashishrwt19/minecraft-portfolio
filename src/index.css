@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-pixel: "Press Start 2P", "Silkscreen", monospace;
+    --font-mc: "VT323", "Pixelify Sans", monospace;
+    --font-body: "Space Grotesk", system-ui, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #0d1117;
+    color: #f5f3ea;
+  }
+
+  /* Hide native OS cursor on fine-pointer desktops so the Minecraft tool cursor takes over cleanly */
+  @media (pointer: fine) {
+    .mc-custom-cursor,
+    .mc-custom-cursor * {
+      cursor: none !important;
+    }
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-pixel);
+}
+
+.font-mc {
+  font-family: var(--font-mc);
+  letter-spacing: 0.02em;
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* Authentic 3D-extruded Minecraft stone title shadow */
+.mc-title-3d {
+  text-shadow:
+    0 2px 0 #1f242c,
+    0 4px 0 #181c24,
+    0 6px 0 #11141a,
+    0 8px 0 #0a0c10,
+    4px 10px 0 rgba(0, 0, 0, 0.72);
+}
+
+/* Classic Minecraft beveled stone UI button */
+.mc-btn {
+  position: relative;
+  border: 2px solid #141418;
+  background-color: #5b5b63;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.48),
+    0 3px 0 rgba(0, 0, 0, 0.65);
+  transition: transform 80ms ease, background-color 120ms ease, filter 120ms ease;
+}
+
+.mc-btn:hover {
+  background-color: #6d7385;
+  filter: brightness(1.08);
+}
+
+.mc-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.45),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.mc-btn-emerald {
+  background-color: #2f8f2d;
+}
+.mc-btn-emerald:hover {
+  background-color: #3db339;
+}
+
+.mc-btn-gold {
+  background-color: #b5841d;
+}
+.mc-btn-gold:hover {
+  background-color: #d19b26;
+}
+
+.mc-btn-nether {
+  background-color: #8f2d24;
+}
+.mc-btn-nether:hover {
+  background-color: #b53a2f;
+}
+
+.mc-hud-panel {
+  border: 2px solid #15151a;
+  background-color: rgba(16, 18, 24, 0.86);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.12),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.55),
+    0 4px 0 rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.mc-stone-badge {
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.14),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.55),
+    0 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Enchanted glint animation on skill slots */
+.mc-enchant-slot {
+  position: relative;
+  overflow: hidden;
+}
+.mc-enchant-slot::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(168, 85, 247, 0.18) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.mc-enchant-slot:hover::after {
+  transform: translateX(100%);
+}
+
+/* Minecraft Splash Text bounce */
+@keyframes mcSplashBounce {
+  0%, 100% {
+    transform: rotate(-7deg) scale(1);
+  }
+  50% {
+    transform: rotate(-7deg) scale(1.09);
+  }
+}
+
+.mc-splash-bounce {
+  animation: mcSplashBounce 1.3s ease-in-out infinite;
+}
+
+/* Tool cursor chopping swing */
+@keyframes mcToolSwing {
+  0% {
+    transform: scaleX(-1) rotate(8deg);
+  }
+  42% {
+    transform: scaleX(-1) rotate(58deg) translate(4px, 5px);
+  }
+  100% {
+    transform: scaleX(-1) rotate(8deg);
+  }
+}
+
+.mc-tool-swing {
+  animation: mcToolSwing 180ms cubic-bezier(0.25, 0.9, 0.35, 1) infinite;
+}
+
+/* First-person bottom-right held tool bob & swing */
+@keyframes mcViewmodelBob {
+  0%, 100% {
+    transform: rotate(-12deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-10deg) translateY(5px);
+  }
+}
+
+@keyframes mcViewmodelSwing {
+  0% {
+    transform: rotate(-12deg) translate(0, 0);
+  }
+  45% {
+    transform: rotate(-56deg) translate(-22px, 14px) scale(1.08);
+  }
+  100% {
+    transform: rotate(-12deg) translate(0, 0);
+  }
+}
+
+.mc-viewmodel-bob {
+  animation: mcViewmodelBob 2.4s ease-in-out infinite;
+}
+
+.mc-viewmodel-swing {
+  animation: mcViewmodelSwing 180ms ease-out infinite;
+}
+
+/* 3D Rotating Mini Voxel Cube */
+@keyframes mcCubeSpin {
+  0% {
+    transform: rotateX(-24deg) rotateY(0deg);
+  }
+  100% {
+    transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+
+.mc-voxel-cube {
+  animation: mcCubeSpin 9s linear infinite;
+}
+
+/* Advancement Toast Slide-in */
+@keyframes mcAdvancementIn {
+  0% {
+    opacity: 0;
+    transform: translateX(40px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.mc-advancement-pop {
+  animation: mcAdvancementIn 260ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+/* Custom Minecraft scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #14161c;
+}
+::-webkit-scrollbar-thumb {
+  background: #4e5463;
+  border: 2px solid #14161c;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5ee84b;
+}
