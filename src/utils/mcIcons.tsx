@@ -142,6 +142,141 @@ export const ToolIcon: React.FC<{ tool: ToolType; size?: number; className?: str
   }
 };
 
+/**
+ * Pixel-exact top-left-pointing Minecraft cursor tools.
+ * Every tool's striking tip sits precisely at SVG pixel (1, 1) so the cursor
+ * hotspot aligns 1:1 with (clientX, clientY) with zero offset gap.
+ */
+export const CursorToolIcon: React.FC<{ tool: ToolType; size?: number; className?: string }> = ({
+  tool,
+  size = 34,
+  className = '',
+}) => {
+  if (tool === 'shovel') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 16 16"
+        shapeRendering="crispEdges"
+        className={className}
+        aria-hidden="true"
+      >
+        {/* Dark crisp 1px outline around tip at (0,0)-(1,1) */}
+        <rect x="0" y="0" width="5" height="5" fill="#0d3d38" />
+        <rect x="1" y="1" width="5" height="5" fill="#189186" />
+        <rect x="1" y="1" width="4" height="4" fill="#4aedd9" />
+        <rect x="1" y="1" width="2" height="2" fill="#d1fffa" />
+        <rect x="3" y="3" width="3" height="3" fill="#2cc7b8" />
+        <rect x="4" y="4" width="3" height="3" fill="#189186" />
+        {/* Wooden Handle down-right */}
+        <rect x="6" y="6" width="2" height="2" fill="#59381a" />
+        <rect x="7" y="7" width="2" height="2" fill="#8f5e2e" />
+        <rect x="8" y="8" width="2" height="2" fill="#63401e" />
+        <rect x="9" y="9" width="2" height="2" fill="#8f5e2e" />
+        <rect x="10" y="10" width="2" height="2" fill="#63401e" />
+        <rect x="11" y="11" width="2" height="2" fill="#7d5227" />
+        <rect x="12" y="12" width="2" height="2" fill="#4f3318" />
+      </svg>
+    );
+  }
+
+  if (tool === 'hoe') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 16 16"
+        shapeRendering="crispEdges"
+        className={className}
+        aria-hidden="true"
+      >
+        {/* Sharp Hoe Tip right at (0,1)-(1,1) sweeping horizontally right */}
+        <rect x="0" y="1" width="9" height="3" fill="#0d3d38" />
+        <rect x="0" y="2" width="2" height="4" fill="#0d3d38" />
+        <rect x="1" y="1" width="8" height="2" fill="#4aedd9" />
+        <rect x="1" y="2" width="2" height="3" fill="#2cc7b8" />
+        <rect x="1" y="1" width="4" height="1" fill="#d1fffa" />
+        <rect x="7" y="2" width="2" height="2" fill="#189186" />
+        {/* Wooden Handle down-right */}
+        <rect x="4" y="4" width="2" height="2" fill="#59381a" />
+        <rect x="5" y="5" width="2" height="2" fill="#8f5e2e" />
+        <rect x="6" y="6" width="2" height="2" fill="#63401e" />
+        <rect x="7" y="7" width="2" height="2" fill="#8f5e2e" />
+        <rect x="8" y="8" width="2" height="2" fill="#63401e" />
+        <rect x="9" y="9" width="2" height="2" fill="#8f5e2e" />
+        <rect x="10" y="10" width="2" height="2" fill="#63401e" />
+        <rect x="11" y="11" width="2" height="2" fill="#7d5227" />
+        <rect x="12" y="12" width="2" height="2" fill="#4f3318" />
+      </svg>
+    );
+  }
+
+  if (tool === 'axe') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 16 16"
+        shapeRendering="crispEdges"
+        className={className}
+        aria-hidden="true"
+      >
+        {/* Heavy Diamond Axe Head anchored at (1,1) */}
+        <rect x="0" y="1" width="7" height="6" fill="#0d3d38" />
+        <rect x="1" y="0" width="6" height="2" fill="#0d3d38" />
+        <rect x="1" y="1" width="5" height="5" fill="#4aedd9" />
+        <rect x="1" y="1" width="3" height="2" fill="#d1fffa" />
+        <rect x="1" y="4" width="3" height="3" fill="#2cc7b8" />
+        <rect x="5" y="2" width="2" height="3" fill="#189186" />
+        {/* Wooden Handle down-right */}
+        <rect x="5" y="5" width="2" height="2" fill="#59381a" />
+        <rect x="6" y="6" width="2" height="2" fill="#8f5e2e" />
+        <rect x="7" y="7" width="2" height="2" fill="#63401e" />
+        <rect x="8" y="8" width="2" height="2" fill="#8f5e2e" />
+        <rect x="9" y="9" width="2" height="2" fill="#63401e" />
+        <rect x="10" y="10" width="2" height="2" fill="#8f5e2e" />
+        <rect x="11" y="11" width="2" height="2" fill="#7d5227" />
+        <rect x="12" y="12" width="2" height="2" fill="#4f3318" />
+      </svg>
+    );
+  }
+
+  // Pickaxe: sharp diamond striking point right at (0,0)-(1,1)!
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Curved Diamond Pickaxe Blade hugging top-left corner (1,1) */}
+      <rect x="1" y="0" width="7" height="2" fill="#0d3d38" />
+      <rect x="0" y="1" width="2" height="7" fill="#0d3d38" />
+      <rect x="1" y="1" width="6" height="2" fill="#4aedd9" />
+      <rect x="1" y="1" width="2" height="6" fill="#4aedd9" />
+      <rect x="1" y="1" width="3" height="2" fill="#d1fffa" />
+      <rect x="6" y="1" width="3" height="2" fill="#2cc7b8" />
+      <rect x="1" y="6" width="2" height="3" fill="#2cc7b8" />
+      <rect x="8" y="2" width="2" height="2" fill="#189186" />
+      <rect x="2" y="8" width="2" height="2" fill="#189186" />
+      {/* Wooden Handle running diagonally down-right */}
+      <rect x="3" y="3" width="2" height="2" fill="#59381a" />
+      <rect x="4" y="4" width="2" height="2" fill="#8f5e2e" />
+      <rect x="5" y="5" width="2" height="2" fill="#63401e" />
+      <rect x="6" y="6" width="2" height="2" fill="#8f5e2e" />
+      <rect x="7" y="7" width="2" height="2" fill="#63401e" />
+      <rect x="8" y="8" width="2" height="2" fill="#8f5e2e" />
+      <rect x="9" y="9" width="2" height="2" fill="#63401e" />
+      <rect x="10" y="10" width="2" height="2" fill="#8f5e2e" />
+      <rect x="11" y="11" width="2" height="2" fill="#7d5227" />
+      <rect x="12" y="12" width="2" height="2" fill="#4f3318" />
+    </svg>
+  );
+};
+
 export const HeartIcon: React.FC<{ filled?: boolean; size?: number }> = ({
   filled = true,
   size = 14,

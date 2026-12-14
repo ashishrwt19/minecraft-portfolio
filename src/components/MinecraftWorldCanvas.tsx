@@ -215,8 +215,8 @@ export const MinecraftWorldCanvas: React.FC = () => {
     beaconLight.position.set(0, 9, -200);
     scene.add(beaconLight);
 
-    // Cached reusable Three.js materials per McMaterial
-    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    // Cached reusable Three.js materials per McMaterial (2x2x2 solid voxel grid)
+    const boxGeo = new THREE.BoxGeometry(2, 2, 2);
     const matCache = new Map<string, THREE.Material | THREE.Material[]>();
 
     const makeFaceMat = (texKey: string, emissive?: string, emissiveIntensity = 0) =>
@@ -282,62 +282,95 @@ export const MinecraftWorldCanvas: React.FC = () => {
       occupied.add(key);
 
       const mesh = new THREE.Mesh(boxGeo, getBlockMaterial(material));
-      mesh.position.set(x, y, z);
+      mesh.position.set(x, y * 2, z);
       const spec = getMaterialSpec(material);
       const record: VoxelRecord = {
         mesh,
         material,
         label: label || spec.label,
-        originPos: new THREE.Vector3(x, y, z),
+        originPos: new THREE.Vector3(x, y * 2, z),
       };
       mesh.userData.voxelRecord = record;
       worldGroup.add(mesh);
       voxels.push(record);
     };
 
-    const addTree = (tx: number, ty: number, tz: number, height = 4) => {
+    const addTree = (tx: number, ty: number, tz: number, height = 3) => {
       for (let h = 0; h < height; h++) {
         addBlock(tx, ty + h, tz, 'oak_log', 'Oak Tree Trunk');
       }
       const topY = ty + height;
-      for (let dx = -2; dx <= 2; dx++) {
-        for (let dz = -2; dz <= 2; dz++) {
-          if (Math.abs(dx) === 2 && Math.abs(dz) === 2) continue;
+      for (let dx = -2; dx <= 2; dx += 2) {
+        for (let dz = -2; dz <= 2; dz += 2) {
           addBlock(tx + dx, topY - 1, tz + dz, 'leaves', 'Oak Canopy Leaves');
         }
       }
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dz = -1; dz <= 1; dz++) {
-          addBlock(tx + dx, topY, tz + dz, 'leaves', 'Oak Canopy Leaves');
-        }
-      }
-      addBlock(tx, topY + 1, tz, 'leaves', 'Oak Canopy Leaves');
+      addBlock(tx, topY, tz, 'leaves', 'Oak Canopy Leaves');
+      addBlock(tx - 2, topY, tz, 'leaves', 'Oak Canopy Leaves');
+      addBlock(tx + 2, topY, tz, 'leaves', 'Oak Canopy Leaves');
+      addBlock(tx, topY, tz - 2, 'leaves', 'Oak Canopy Leaves');
+      addBlock(tx, topY, tz + 2, 'leaves', 'Oak Canopy Leaves');
     };
 
     // =========================================================================
-    // BIOME 1: OVERWORLD PLAINS (z = 6 .. -24)
+    // BIOME 1: OVERWORLD PLAINS (z = 6 .. -24) — Scenic Panorama Spawn
     // =========================================================================
+    // Shimmering Overworld river stream cutting beneath the spawn bridge
+    const waterTex = getThreeTexture('water');
+    waterTex.wrapS = THREE.RepeatWrapping;
+    waterTex.wrapT = THREE.RepeatWrapping;
+    waterTex.repeat.set(16, 4);
+    const waterPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(46, 8),
+      new THREE.MeshBasicMaterial({ map: waterTex, transparent: true, opacity: 0.88 })
+    );
+    waterPlane.rotation.x = -Math.PI / 2;
+    waterPlane.position.set(0, -0.3, -10);
+    worldGroup.add(waterPlane);
+
     for (let z = 6; z >= -24; z -= 2) {
       for (let x = -14; x <= 14; x += 2) {
-        if (Math.abs(x) < 4 && z > -20) {
-          // Scenic cobblestone spawn path down the middle
-          addBlock(x, 0, z, Math.abs(x) === 0 ? 'cobblestone' : 'grass', 'Spawn Path');
+        const inRiver = z <= -8 && z >= -12;
+        if (inRiver && Math.abs(x) > 2) {
+          addBlock(x, -1, z, 'sand', 'Riverbed Sand');
+          continue;
+        }
+        if (Math.abs(x) <= 2 && z > -24) {
+          addBlock(x, 0, z, Math.abs(x) === 0 ? 'cobblestone' : 'oak_planks', 'Spawn Bridge');
         } else {
-          const hill = Math.round(Math.sin(x * 0.22 + z * 0.14) * 1.4 + (Math.abs(x) > 8 ? 1.5 : 0));
+          const hill = Math.abs(x) >= 10 ? 1 : 0;
           addBlock(x, hill, z, 'grass', 'Plains Grass');
-          if (hill > 0) addBlock(x, hill - 1, z, 'dirt', 'Plains Dirt');
+          if (hill > 0) addBlock(x, 0, z, 'dirt', 'Plains Dirt');
         }
       }
     }
-    addTree(-9, 2, 0, 4);
-    addTree(10, 2, -4, 5);
-    addTree(-11, 2, -14, 4);
-    addTree(9, 2, -18, 4);
-    // Floating golden/emerald spawn monument stones on sides
-    addBlock(-6, 3, -6, 'hay', 'Plains Hay Bale');
-    addBlock(-6, 4, -6, 'wheat', 'Golden Wheat');
-    addBlock(6, 2, -10, 'cobblestone', 'Spawn Cairn');
-    addBlock(6, 3, -10, 'glowstone', 'Spawn Lantern');
+    addTree(-10, 2, -2, 3);
+    addTree(10, 2, -4, 3);
+    addTree(-12, 2, -16, 3);
+    addTree(10, 2, -18, 3);
+    // Scenic Wheat / Hay Farm & Glowstone Lamp Posts flanking the Spawn Bridge
+    addBlock(-6, 1, -4, 'hay', 'Plains Hay Bale');
+    addBlock(-6, 2, -4, 'wheat', 'Golden Wheat');
+    addBlock(-4, 1, -6, 'oak_log', 'Bridge Post');
+    addBlock(-4, 2, -6, 'glowstone', 'Bridge Lantern');
+    addBlock(4, 1, -6, 'oak_log', 'Bridge Post');
+    addBlock(4, 2, -6, 'glowstone', 'Bridge Lantern');
+    addBlock(6, 1, -16, 'diamond_ore', 'Spawn Relic Ore');
+    addBlock(6, 2, -16, 'emerald_ore', 'Spawn Emerald Shrine');
+
+    // Floating 3D Spinning Spawn Emblem (Emerald Core + Wireframe Halo)
+    const spawnRelic = new THREE.Group();
+    spawnRelic.position.set(-7.5, 6.8, -15);
+    const relicCube = new THREE.Mesh(
+      new THREE.BoxGeometry(1.3, 1.3, 1.3),
+      makeFaceMat('emerald_block', '#17dd62', 0.35)
+    );
+    const relicCage = new THREE.Mesh(
+      new THREE.BoxGeometry(1.85, 1.85, 1.85),
+      new THREE.MeshBasicMaterial({ color: '#8effb3', wireframe: true })
+    );
+    spawnRelic.add(relicCube, relicCage);
+    scene.add(spawnRelic);
 
     // =========================================================================
     // BIOME 2: OAK LIBRARY VILLAGE (z = -28 .. -62)
@@ -377,20 +410,20 @@ export const MinecraftWorldCanvas: React.FC = () => {
         addBlock(x, 0, z, floorMat, floorMat === 'gravel' ? 'Cavern Gravel' : 'Deepslate Floor');
       }
       // Cavern side walls & ceiling arches with embedded glowing ores
-      for (let y = 1; y <= 7; y += 2) {
+      for (let y = 1; y <= 4; y++) {
         const idxL = Math.abs((z + y * 3) % oreCycle.length);
         const idxR = Math.abs((z + y * 5 + 2) % oreCycle.length);
-        const leftMat: McMaterial = y === 3 || y === 5 ? oreCycle[idxL] : 'deepslate';
-        const rightMat: McMaterial = y === 3 || y === 5 ? oreCycle[idxR] : 'stone';
+        const leftMat: McMaterial = y === 2 || y === 3 ? oreCycle[idxL] : 'deepslate';
+        const rightMat: McMaterial = y === 2 || y === 3 ? oreCycle[idxR] : 'stone';
         addBlock(-10, y, z, leftMat);
-        addBlock(-8, y + (y > 4 ? 1 : 0), z, y === 1 ? 'cobblestone' : leftMat);
+        addBlock(-8, y === 1 ? 1 : y, z, y === 1 ? 'cobblestone' : leftMat);
         addBlock(10, y, z, rightMat);
-        addBlock(8, y + (y > 4 ? 1 : 0), z, y === 1 ? 'cobblestone' : rightMat);
+        addBlock(8, y === 1 ? 1 : y, z, y === 1 ? 'cobblestone' : rightMat);
       }
-      // Overhead stalactites & ceiling arch
+      // Overhead cavern ceiling arch
       if (z % 6 === 0) {
         for (let cx = -6; cx <= 6; cx += 2) {
-          addBlock(cx, 9, z, Math.abs(cx) === 2 ? 'glowstone' : 'deepslate', 'Cavern Arch');
+          addBlock(cx, 5, z, Math.abs(cx) === 2 ? 'glowstone' : 'deepslate', 'Cavern Arch');
         }
       }
     }
@@ -450,22 +483,22 @@ export const MinecraftWorldCanvas: React.FC = () => {
       }
       if (z % 8 === 0) {
         // Nether Fortress side arches
-        for (let y = 1; y <= 6; y += 2) {
+        for (let y = 1; y <= 3; y++) {
           addBlock(-8, y, z, 'nether_bricks', 'Nether Fortress Pillar');
           addBlock(8, y, z, 'nether_bricks', 'Nether Fortress Pillar');
         }
-        addBlock(-8, 7, z, 'wart', 'Nether Wart Crest');
-        addBlock(8, 7, z, 'glowstone', 'Fortress Glowstone');
+        addBlock(-8, 4, z, 'wart', 'Nether Wart Crest');
+        addBlock(8, 4, z, 'glowstone', 'Fortress Glowstone');
       }
     }
     // Iconic Obsidian Nether Portal on the right!
-    for (let y = 1; y <= 6; y++) {
+    for (let y = 1; y <= 4; y++) {
       addBlock(6, y, -162, 'obsidian', 'Nether Portal Frame');
-      addBlock(10, y, -162, 'obsidian', 'Nether Portal Frame');
+      addBlock(12, y, -162, 'obsidian', 'Nether Portal Frame');
     }
-    for (let x = 7; x <= 9; x++) {
+    for (let x = 8; x <= 10; x += 2) {
       addBlock(x, 1, -162, 'obsidian', 'Nether Portal Frame');
-      addBlock(x, 6, -162, 'obsidian', 'Nether Portal Frame');
+      addBlock(x, 4, -162, 'obsidian', 'Nether Portal Frame');
     }
     const portalMat = new THREE.MeshBasicMaterial({
       map: getThreeTexture('portal'),
@@ -473,8 +506,8 @@ export const MinecraftWorldCanvas: React.FC = () => {
       opacity: 0.85,
       side: THREE.DoubleSide,
     });
-    const portalPlane = new THREE.Mesh(new THREE.PlaneGeometry(3, 4.2), portalMat);
-    portalPlane.position.set(8, 3.5, -162);
+    const portalPlane = new THREE.Mesh(new THREE.PlaneGeometry(4, 4.4), portalMat);
+    portalPlane.position.set(9, 5.0, -162);
     worldGroup.add(portalPlane);
 
     // =========================================================================
@@ -492,23 +525,23 @@ export const MinecraftWorldCanvas: React.FC = () => {
     // Obsidian End Pillars + Spinning 3D End Crystals
     const endCrystals: THREE.Group[] = [];
     const pillarCoords: Array<[number, number, number]> = [
-      [-8, -196, 7],
-      [8, -196, 7],
-      [-7, -208, 9],
-      [7, -208, 9],
+      [-8, -196, 4],
+      [8, -196, 4],
+      [-8, -208, 5],
+      [8, -208, 5],
     ];
     for (const [px, pz, h] of pillarCoords) {
       for (let y = 1; y <= h; y++) {
         addBlock(px, y, pz, 'obsidian', 'End Obsidian Pillar');
       }
       const crystalGroup = new THREE.Group();
-      crystalGroup.position.set(px, h + 1.8, pz);
+      crystalGroup.position.set(px, h * 2 + 2.2, pz);
       const core = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.6, 0),
+        new THREE.OctahedronGeometry(0.75, 0),
         new THREE.MeshBasicMaterial({ color: '#ff52e8' })
       );
       const cage = new THREE.Mesh(
-        new THREE.BoxGeometry(1.15, 1.15, 1.15),
+        new THREE.BoxGeometry(1.45, 1.45, 1.45),
         new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true })
       );
       crystalGroup.add(core, cage);
@@ -526,15 +559,15 @@ export const MinecraftWorldCanvas: React.FC = () => {
 
     // Translucent vertical Beacon Light Beam
     const beaconBeam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.55, 65, 8, 1, true),
+      new THREE.CylinderGeometry(0.55, 0.72, 75, 8, 1, true),
       new THREE.MeshBasicMaterial({
         color: '#5efce8',
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.45,
         side: THREE.DoubleSide,
       })
     );
-    beaconBeam.position.set(0, 35, -204);
+    beaconBeam.position.set(0, 41, -204);
     scene.add(beaconBeam);
 
     // =========================================================================
@@ -608,7 +641,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
     // 3D SELECTION WIREFRAME BOX (Minecraft Black Block Outline)
     // =========================================================================
     const selectionEdges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03, 1.03, 1.03)),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(2.06, 2.06, 2.06)),
       new THREE.LineBasicMaterial({ color: '#000000' })
     );
     selectionEdges.visible = false;
@@ -836,11 +869,11 @@ export const MinecraftWorldCanvas: React.FC = () => {
       } else {
         const targetZ = getScrollZ();
         const targetX = parallax.x * 2.2 + Math.sin(t * 0.35) * 0.35;
-        const targetY = 5.4 + parallax.y * 0.9 + Math.sin(t * 0.7) * 0.18;
+        const targetY = 6.8 + parallax.y * 0.9 + Math.sin(t * 0.7) * 0.18;
         camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.06);
         camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.06);
         camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.08);
-        camera.lookAt(parallax.x * 1.1, 3.3 + parallax.y * 0.6, camera.position.z - 16);
+        camera.lookAt(parallax.x * 1.1, 4.4 + parallax.y * 0.6, camera.position.z - 16);
       }
 
       // Dynamic biome atmosphere blending
@@ -857,7 +890,12 @@ export const MinecraftWorldCanvas: React.FC = () => {
         if (cloud.position.x > 26) cloud.position.x = -26;
       });
       sunMesh.rotation.y = t * 0.12;
+      waterTex.offset.x = t * 0.08;
       lavaTex.offset.y = t * 0.06;
+      spawnRelic.position.y = 5.2 + Math.sin(t * 1.8) * 0.4;
+      relicCube.rotation.y = t * 0.9;
+      relicCube.rotation.x = t * 0.5;
+      relicCage.rotation.y = -t * 0.7;
       portalMat.opacity = 0.72 + Math.sin(t * 3.5) * 0.15;
       beaconBeam.rotation.y = t * 0.8;
       cavernLight.intensity = 3.2 + Math.sin(t * 7.5) * 0.45;

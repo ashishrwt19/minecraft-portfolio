@@ -71,10 +71,10 @@ const WorldJourneyShell: React.FC = () => {
       {/* Persistent Minecraft Game HUD, Hotbar, Status Bars, Inventory Chest & Advancements */}
       <GameHud />
 
-      {/* Scrollable 6-Biome Resume World (fades away cleanly during 3D Free Roam) */}
+      {/* Scrollable 6-Biome Resume World (empty margins let clicks pass right into the 3D voxel world!) */}
       <main
-        className={`relative z-10 transition-opacity duration-300 ${
-          freeRoam ? 'pointer-events-none opacity-0' : 'opacity-100'
+        className={`pointer-events-none relative z-10 transition-opacity duration-300 ${
+          freeRoam ? 'invisible opacity-0' : 'visible opacity-100'
         }`}
       >
         <SpawnBiome />

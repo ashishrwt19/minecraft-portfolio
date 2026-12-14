@@ -167,11 +167,11 @@ export const BIOMES: BiomeDefinition[] = [
 ];
 
 export const SPLASH_TEXTS = [
-  '100% Breakable Blocks!',
-  'Polyglot Builder!',
-  'Artist of the Year!',
-  'Lead Engineer + PO!',
-  'Shift+Click = Creative Break!',
+  'Mine the 3D World!',
+  'Associate Lead Engineer!',
+  'Module Product Owner!',
+  'Web · Mobile · DevOps!',
+  'KPIFire & Enterprise Web!',
   'Crafted with Three.js!',
 ];
 
@@ -199,10 +199,10 @@ export const CRAFTING_RECIPES = [
     ],
   },
   {
-    id: 'polyglot-web',
-    output: 'Polyglot Web Ecosystem',
+    id: 'fullstack-web',
+    output: 'Full-Stack Web & Mobile Suite',
     badge: 'Rails · Nuxt 3 · Next.js',
-    description: 'LinkScout (Rails), GrowSkills (Nuxt 3 + Zoom), and JustWines (Next.js).',
+    description: 'LinkScout (Rails), GrowSkills (Nuxt 3 + Zoom), and JustWines (Next.js + Kotlin).',
     grid: [
       'Rails', 'Vue 3', 'Nuxt 3',
       'React', 'Next.js', 'Tailwind',
@@ -225,18 +225,18 @@ export const PROFILE = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashish-rawat-48301b114/' },
   ],
   hero: {
-    eyebrow: 'ASSOCIATE LEAD ENGINEER · MODULE PRODUCT OWNER · POLYGLOT BUILDER',
+    eyebrow: 'ASSOCIATE LEAD ENGINEER · MODULE PRODUCT OWNER · FULL-STACK & MOBILE',
     headlineTop: 'ASHISH',
     headlineBottom: 'RAWAT',
-    italicTagline: 'Engineering polyglot systems — shaped with an artist’s eye.',
+    italicTagline: 'Shipping enterprise web, mobile, and AI-powered product modules.',
     summary:
       'Building enterprise web platforms, cross-platform mobile apps, and AI-era product workflows across Angular, Node.js, .NET, Ruby on Rails, and React Native at Appricus IT Solutions.',
   },
   about: {
-    heading: 'From ink sketchbooks to full-stack production architecture.',
+    heading: 'End-to-end engineering leadership across web, mobile, and product strategy.',
     paragraphs: [
-      'Before writing my first line of code, I was sketching in monochrome — earning “Artist of the Year” in school and obsessing over composition, contrast, and structure. That same visual discipline now guides how I architect interfaces, lead engineering modules, and shape product decisions.',
-      'Since 2023 at Appricus IT Solutions, I progressed from Software Developer to Associate Lead Engineer — shipping production systems across Angular, Node.js, .NET, Ruby on Rails, Expo/React Native, and DevOps pipelines. With the rise of AI, my craft evolved further into hybrid Product Ownership: owning core modules end-to-end inside platforms like KPIFire, from product strategy to shipped code.',
+      'Over 5+ years of building production software, I have focused on turning complex business workflows into clean, resilient web and mobile applications — spanning frontend architecture, backend APIs, cross-platform mobile delivery, and DevOps pipelines.',
+      'Since 2023 at Appricus IT Solutions, I progressed from Software Developer to Associate Lead Engineer — shipping production systems across Angular, Node.js, .NET, Ruby on Rails, and Expo/React Native. Today I combine technical leadership with hands-on Product Ownership inside KPIFire, owning core modules from roadmap scoping and AI-augmented iteration to deployed code.',
     ],
     metrics: [
       { value: '05+', label: 'Years Engineering', material: 'diamond_ore' as McMaterial },
@@ -323,7 +323,7 @@ export const PROFILE = {
       category: 'Full-Stack Web',
       stack: ['Ruby on Rails', 'PostgreSQL', 'JavaScript', 'HTML/CSS', 'DevOps'],
       summary:
-        'Production web application engineered with Ruby on Rails — expanding polyglot fluency across MVC conventions, background processing, and rapid product delivery.',
+        'Production web application engineered with Ruby on Rails — delivering end-to-end MVC features, background processing, and reliable deployments.',
       highlights: [
         'Built and maintained full-stack features end-to-end in Ruby on Rails.',
         'Adapted rapidly to Ruby idioms, ActiveRecord data modeling, and production deployment pipelines.',
@@ -461,7 +461,7 @@ export const PROFILE = {
       period: '2014 — 2017',
       degree: 'Senior Secondary & High School',
       institution: 'Holy Child Public School, Faridabad',
-      note: 'Awarded “Artist of the Year” at Annual Day · A-Grade in Cyber Olympiad for web creation.',
+      note: 'A-Grade in Cyber Olympiad for web creation · Strong foundation in computer science & design.',
       material: 'oak_planks' as McMaterial,
     },
   ],
@@ -488,7 +488,7 @@ export const PROFILE = {
     {
       index: '02',
       domain: 'Backend & Architecture',
-      tagline: 'Polyglot server engineering across enterprise and startup stacks.',
+      tagline: 'Resilient server engineering across enterprise and modern web stacks.',
       material: 'deepslate',
       accentColor: '#5ad2ff',
       skills: [

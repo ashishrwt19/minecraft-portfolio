@@ -261,6 +261,11 @@ const PAINTERS: Record<string, Painter> = {
   lava: (ctx, rng) => {
     noiseFill(ctx, rng, ['#e65300', '#ff7b00', '#ffb300', '#c73400', '#ffea54']);
   },
+  water: (ctx, rng) => {
+    noiseFill(ctx, rng, ['#2d6ce0', '#245cc7', '#3b7df0', '#1f4fb0', '#5494ff']);
+    px(ctx, 2, 3, '#82b6ff', 5, 1);
+    px(ctx, 9, 10, '#82b6ff', 4, 1);
+  },
   portal: (ctx, rng) => {
     noiseFill(ctx, rng, ['#7d2ae8', '#9c4dff', '#5d18ba', '#bd7aff', '#481096']);
   },
@@ -294,6 +299,32 @@ const PAINTERS: Record<string, Painter> = {
     px(ctx, 5, 5, '#b8ffd0', 6, 6);
     px(ctx, 2, 13, '#0b7830', 12, 1);
     px(ctx, 13, 2, '#0b7830', 1, 12);
+  },
+  enchanting_table_top: (ctx) => {
+    px(ctx, 0, 0, '#1a0e29', 16, 16);
+    px(ctx, 1, 1, '#2b1742', 14, 14);
+    // Classic red carpet cloth
+    px(ctx, 2, 2, '#9e1c24', 12, 12);
+    px(ctx, 3, 3, '#c42731', 10, 10);
+    // Golden embroidery border
+    px(ctx, 3, 3, '#f0c846', 10, 1);
+    px(ctx, 3, 12, '#f0c846', 10, 1);
+    px(ctx, 3, 3, '#f0c846', 1, 10);
+    px(ctx, 12, 3, '#f0c846', 1, 10);
+    // 4 cyan corner diamonds
+    px(ctx, 0, 0, '#4aedd9', 2, 2);
+    px(ctx, 14, 0, '#4aedd9', 2, 2);
+    px(ctx, 0, 14, '#4aedd9', 2, 2);
+    px(ctx, 14, 14, '#4aedd9', 2, 2);
+  },
+  enchanting_table_side: (ctx, rng) => {
+    PAINTERS.obsidian(ctx, rng);
+    px(ctx, 0, 0, '#9e1c24', 16, 4);
+    px(ctx, 2, 3, '#f0c846', 12, 1);
+    px(ctx, 0, 0, '#4aedd9', 2, 3);
+    px(ctx, 14, 0, '#4aedd9', 2, 3);
+    px(ctx, 6, 4, '#c42731', 4, 3);
+    px(ctx, 7, 5, '#f0c846', 2, 1);
   },
 };
 
