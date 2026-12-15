@@ -24,7 +24,7 @@ export const SpawnBiome: React.FC = () => {
       data-biome="spawn"
       data-mc-material="grass"
       data-mc-label="Overworld Plains"
-      className="pointer-events-none relative flex min-h-screen flex-col items-center justify-between px-4 pb-28 pt-24 sm:px-8"
+      className="pointer-events-none relative flex min-h-screen flex-col items-center justify-between px-4 pb-32 pt-20 sm:px-8"
     >
       {/* Top Spacer so the sunlit 3D Overworld sky & clouds breathe cleanly */}
       <div className="h-2" />

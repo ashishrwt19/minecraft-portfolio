@@ -64,6 +64,8 @@ export const GameHud: React.FC = () => {
     cycleDayTime,
     weather,
     cycleWeather,
+    shaderPreset,
+    cycleShaderPreset,
     gameMode,
     touchActionMode,
     setTouchActionMode,
@@ -337,6 +339,16 @@ export const GameHud: React.FC = () => {
             <span>
               {unlockedCount}/{ADVANCEMENT_CATALOG.length}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={cycleShaderPreset}
+            className="mc-btn flex items-center gap-1 px-2 py-1.5 font-pixel text-[8px]"
+            title={`Shader Pack: ${shaderPreset.toUpperCase()} (Click to cycle BSL / Vibrant / Classic)`}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#ffe875]" />
+            <span className="uppercase">{shaderPreset}</span>
           </button>
 
           <button
@@ -821,6 +833,15 @@ export const GameHud: React.FC = () => {
                 >
                   <Music className="h-3.5 w-3.5" />
                   <span>MUSIC: {musicEnabled ? 'ON' : 'OFF'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={cycleShaderPreset}
+                  className="mc-btn flex items-center justify-center gap-1.5 py-2.5 font-pixel text-[8px]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#ffe875]" />
+                  <span>SHADER: {shaderPreset.toUpperCase()}</span>
                 </button>
 
                 <button

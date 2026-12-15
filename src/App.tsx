@@ -4,6 +4,7 @@ import { MinecraftWorldCanvas } from './components/MinecraftWorldCanvas';
 import { MinecraftCursor } from './components/MinecraftCursor';
 import { ParticleCanvas } from './components/ParticleCanvas';
 import { GameHud } from './components/GameHud';
+import { BiomeAtmosphereOverlay } from './components/BiomeAtmosphereOverlay';
 import { MinecraftChat } from './components/MinecraftChat';
 import { ResumeBookModal } from './components/ResumeBookModal';
 import { AdvancementsModal } from './components/AdvancementsModal';
@@ -61,6 +62,9 @@ const WorldJourneyShell: React.FC = () => {
     <div className="mc-custom-cursor relative min-h-screen w-full overflow-x-hidden">
       {/* Live Interactive 3D Three.js Multi-Biome Minecraft World */}
       <MinecraftWorldCanvas />
+
+      {/* BSL/Vibrant Shader Vignette + Wide-Desktop 6-Biome Minimap Rail */}
+      <BiomeAtmosphereOverlay />
 
       {/* 60fps Block Shatter Particle & Floating XP Canvas */}
       <ParticleCanvas />

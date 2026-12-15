@@ -130,6 +130,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
     dayTime,
     weather,
     touchActionMode,
+    shaderPreset,
     respawnNonce,
     setHoverInfo,
     breakBlock,
@@ -141,6 +142,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
   const dayTimeRef = useRef(dayTime);
   const weatherRef = useRef(weather);
   const touchActionRef = useRef(touchActionMode);
+  const shaderRef = useRef(shaderPreset);
   const setHoverRef = useRef(setHoverInfo);
   const breakBlockRef = useRef(breakBlock);
   const registerPlacedRef = useRef(registerBlockPlaced);
@@ -150,6 +152,7 @@ export const MinecraftWorldCanvas: React.FC = () => {
   dayTimeRef.current = dayTime;
   weatherRef.current = weather;
   touchActionRef.current = touchActionMode;
+  shaderRef.current = shaderPreset;
   setHoverRef.current = setHoverInfo;
   breakBlockRef.current = breakBlock;
   registerPlacedRef.current = registerBlockPlaced;
@@ -197,18 +200,35 @@ export const MinecraftWorldCanvas: React.FC = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isNarrow ? 1.35 : 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = !isNarrow;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     // Lights
-    const ambient = new THREE.AmbientLight('#ffffff', 0.85);
+    const ambient = new THREE.AmbientLight('#ffffff', 0.8);
     scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight('#d9eeff', '#3a4a38', 0.45);
+    const hemi = new THREE.HemisphereLight('#d9eeff', '#354534', 0.55);
     scene.add(hemi);
 
-    const sunLight = new THREE.DirectionalLight('#fff9e6', 1.4);
-    sunLight.position.set(22, 38, 18);
+    const sunLight = new THREE.DirectionalLight('#fff5db', 1.65);
+    sunLight.position.set(24, 38, 16);
+    if (!isNarrow) {
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 1024;
+      sunLight.shadow.mapSize.height = 1024;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 120;
+      sunLight.shadow.camera.left = -36;
+      sunLight.shadow.camera.right = 36;
+      sunLight.shadow.camera.top = 36;
+      sunLight.shadow.camera.bottom = -36;
+      sunLight.shadow.bias = -0.0012;
+    }
     scene.add(sunLight);
+    scene.add(sunLight.target);
 
     // Biome local accent point lights
     const cavernLight = new THREE.PointLight('#ffaa44', 3.5, 36);
@@ -299,6 +319,10 @@ export const MinecraftWorldCanvas: React.FC = () => {
 
       const mesh = new THREE.Mesh(boxGeo, getBlockMaterial(material));
       mesh.position.set(x, y * 2, z);
+      if (!isNarrow) {
+        mesh.castShadow = y >= 1;
+        mesh.receiveShadow = true;
+      }
       const spec = getMaterialSpec(material);
       const record: VoxelRecord = {
         mesh,
@@ -573,27 +597,138 @@ export const MinecraftWorldCanvas: React.FC = () => {
     }
     addBlock(0, 2, -204, 'beacon', 'End Citadel Beacon');
 
-    // Translucent vertical Beacon Light Beam
-    const beaconBeam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.55, 0.72, 75, 8, 1, true),
+    // Dual-layer Glowing Beacon Light Beam (Pure White Core + Outer Translucent Cyan Halo)
+    const beaconBeam = new THREE.Group();
+    beaconBeam.position.set(0, 41, -204);
+    const innerBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.34, 78, 8, 1, true),
       new THREE.MeshBasicMaterial({
-        color: '#5efce8',
+        color: '#ffffff',
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.85,
         side: THREE.DoubleSide,
       })
     );
-    beaconBeam.position.set(0, 41, -204);
+    const outerBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.9, 78, 8, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: '#5efce8',
+        transparent: true,
+        opacity: 0.36,
+        side: THREE.DoubleSide,
+      })
+    );
+    beaconBeam.add(innerBeam, outerBeam);
     scene.add(beaconBeam);
 
     // =========================================================================
-    // VOLUMETRIC VOXEL CLOUDS & CUBIC SUN (Overworld)
+    // SHADER-GRADE BIOME MICRO-DETAILS (Wildflowers, Torches, Enchant Book, Amethyst, Glow Berries, Soul Lanterns)
+    // =========================================================================
+    const torchFlames: THREE.Mesh[] = [];
+    const addTorch = (x: number, y: number, z: number, soul = false) => {
+      const stick = new THREE.Mesh(
+        new THREE.BoxGeometry(0.26, 1.05, 0.26),
+        new THREE.MeshLambertMaterial({ color: '#6b4827' })
+      );
+      stick.position.set(x, y, z);
+      const flame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.38, 0.42, 0.38),
+        new THREE.MeshBasicMaterial({ color: soul ? '#42f5ff' : '#ffb833' })
+      );
+      flame.position.set(x, y + 0.65, z);
+      scene.add(stick, flame);
+      torchFlames.push(flame);
+    };
+
+    // Overworld Wildflowers (Poppies, Dandelions, Blue Orchids)
+    const flowerColors = ['#e62e2e', '#ffe135', '#4ac9ff', '#ff7ae5'];
+    const flowerCoords: Array<[number, number, number]> = [
+      [-6, 1.35, 2], [-8, 1.35, -2], [6, 1.35, 2], [8, 1.35, -2],
+      [-5, 1.35, -16], [5, 1.35, -18], [-8, 1.35, -18], [8, 1.35, -14],
+      [-6, 1.35, -30], [6, 1.35, -34], [-5, 1.35, -48], [6, 1.35, -50],
+    ];
+    flowerCoords.forEach(([fx, fy, fz], idx) => {
+      const stem = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.6, 0.16),
+        new THREE.MeshLambertMaterial({ color: '#3b8c2a' })
+      );
+      stem.position.set(fx, fy, fz);
+      const petal = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.35, 0.45),
+        new THREE.MeshBasicMaterial({ color: flowerColors[idx % flowerColors.length] })
+      );
+      petal.position.set(fx, fy + 0.4, fz);
+      scene.add(stem, petal);
+    });
+
+    // Flickering 3D Torches along Spawn Bridge, Library, Caverns & Blue Soul Torches in Nether!
+    addTorch(-3, 1.5, 2);
+    addTorch(3, 1.5, 2);
+    addTorch(-3, 1.5, -18);
+    addTorch(3, 1.5, -18);
+    addTorch(-6, 1.5, -38);
+    addTorch(6, 1.5, -38);
+    addTorch(-6, 3.2, -74);
+    addTorch(6, 3.2, -74);
+    addTorch(-6, 3.2, -88);
+    addTorch(6, 3.2, -88);
+    addTorch(-5, 1.6, -152, true);
+    addTorch(5, 1.6, -152, true);
+    addTorch(-5, 1.6, -172, true);
+    addTorch(5, 1.6, -172, true);
+
+    // Floating Spinning Open Enchantment Book in Oak Library Village!
+    addBlock(-4, 1, -44, 'obsidian', 'Village Enchanting Altar');
+    const floatingBook = new THREE.Group();
+    floatingBook.position.set(-4, 3.8, -44);
+    const pageL = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 0.08, 1.05),
+      new THREE.MeshBasicMaterial({ color: '#f5e8c2' })
+    );
+    pageL.position.set(-0.34, 0, 0);
+    pageL.rotation.z = 0.35;
+    const pageR = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 0.08, 1.05),
+      new THREE.MeshBasicMaterial({ color: '#f5e8c2' })
+    );
+    pageR.position.set(0.34, 0, 0);
+    pageR.rotation.z = -0.35;
+    const cover = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.08, 1.15),
+      new THREE.MeshLambertMaterial({ color: '#8f2020' })
+    );
+    cover.position.set(0, -0.14, 0);
+    floatingBook.add(pageL, pageR, cover);
+    scene.add(floatingBook);
+
+    // Glowing Amethyst Crystal Clusters inside Deepslate Caverns!
+    const amethystMat = new THREE.MeshBasicMaterial({ color: '#c06eff' });
+    [[-6.5, 4.5, -78], [6.5, 5.2, -82], [-6.5, 3.8, -94], [6.5, 4.6, -96]].forEach(([ax, ay, az]) => {
+      const cluster = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), amethystMat);
+      cluster.position.set(ax, ay, az);
+      cluster.rotation.set(0.4, 0.8, 0.3);
+      scene.add(cluster);
+    });
+
+    // Hanging Lush Glow Berries in Stronghold!
+    const vineMat = new THREE.MeshLambertMaterial({ color: '#398a2b' });
+    const berryMat = new THREE.MeshBasicMaterial({ color: '#ffcb47' });
+    [[-6, 9, -114], [6, 9.5, -118], [-6, 8.8, -128], [6, 9.2, -132]].forEach(([vx, vy, vz]) => {
+      const vine = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 0.2), vineMat);
+      vine.position.set(vx, vy, vz);
+      const berry = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), berryMat);
+      berry.position.set(vx, vy - 1.9, vz);
+      scene.add(vine, berry);
+    });
+
+    // =========================================================================
+    // VOLUMETRIC VOXEL CLOUDS, SUN + GLOWING HALO, PIXEL MOON & STARRY SKY DOME
     // =========================================================================
     const cloudGroup = new THREE.Group();
     const cloudMat = new THREE.MeshBasicMaterial({
       color: '#ffffff',
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.86,
     });
     const cloudPositions = [
       [-12, 18, -8, 6, 1.2, 4],
@@ -609,12 +744,45 @@ export const MinecraftWorldCanvas: React.FC = () => {
     }
     scene.add(cloudGroup);
 
+    const sunGroup = new THREE.Group();
     const sunMesh = new THREE.Mesh(
       new THREE.BoxGeometry(5.5, 5.5, 5.5),
-      new THREE.MeshBasicMaterial({ color: '#fff3a1' })
+      new THREE.MeshBasicMaterial({ color: '#fff4a8' })
     );
-    sunMesh.position.set(22, 26, -30);
-    scene.add(sunMesh);
+    const sunHalo = new THREE.Mesh(
+      new THREE.BoxGeometry(8.5, 8.5, 8.5),
+      new THREE.MeshBasicMaterial({ color: '#ffd466', transparent: true, opacity: 0.25 })
+    );
+    sunGroup.add(sunMesh, sunHalo);
+    sunGroup.position.set(22, 26, -30);
+    scene.add(sunGroup);
+
+    const moonMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(4.2, 4.2, 4.2),
+      new THREE.MeshBasicMaterial({ color: '#eef5ff' })
+    );
+    moonMesh.position.set(-13, 17, -26);
+    moonMesh.visible = false;
+    scene.add(moonMesh);
+
+    // 3D Starfield Sky Dome (Visible at Night, Sunset & in The End Citadel!)
+    const starCount = 650;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 140;
+      starPos[i * 3 + 1] = 16 + Math.random() * 42;
+      starPos[i * 3 + 2] = 30 - Math.random() * 270;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: '#ffffff',
+      size: 0.42,
+      transparent: true,
+      opacity: 0,
+    });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
 
     // =========================================================================
     // AMBIENT FLOATING PARTICLES ACROSS BIOMES (Spores, Embers, Ender Dust)
@@ -1106,20 +1274,61 @@ export const MinecraftWorldCanvas: React.FC = () => {
         camera.lookAt(parallax.x * 1.1, 4.4 + parallax.y * 0.6, camera.position.z - 16);
       }
 
-      // Dynamic biome atmosphere blending
+      // Dynamic biome atmosphere blending + Live Shader Preset tuning
       const atmo = lerpAtmosphere(camera.position.z, dayTimeRef.current);
+      const preset = shaderRef.current;
+      const exposureTarget = preset === 'vibrant' ? 1.22 : preset === 'bsl' ? 1.08 : 0.98;
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(
+        renderer.toneMappingExposure,
+        exposureTarget,
+        0.08
+      );
+      if (!isNarrow) {
+        renderer.shadowMap.enabled = preset !== 'classic';
+      }
+
+      // Move directional shadow frustum cleanly with camera so every biome gets crisp shadows!
+      sunLight.position.set(camera.position.x + 22, 36, camera.position.z + 12);
+      sunLight.target.position.set(camera.position.x, 0, camera.position.z - 14);
+
       (scene.background as THREE.Color).lerp(atmo.sky, 0.08);
       (scene.fog as THREE.FogExp2).color.lerp(atmo.fog, 0.08);
-      sunLight.intensity = THREE.MathUtils.lerp(sunLight.intensity, atmo.sunIntensity, 0.08);
+      const sunBoost = preset === 'vibrant' ? 1.22 : preset === 'bsl' ? 1.12 : 0.92;
+      sunLight.intensity = THREE.MathUtils.lerp(
+        sunLight.intensity,
+        atmo.sunIntensity * sunBoost,
+        0.08
+      );
       sunLight.color.lerp(atmo.lightColor, 0.08);
       ambient.intensity = THREE.MathUtils.lerp(ambient.intensity, atmo.ambientIntensity, 0.08);
+
+      // Animate Sun/Moon arc & Starfield Dome
+      const isNight = dayTimeRef.current === 'night';
+      const isSunset = dayTimeRef.current === 'sunset';
+      const inEnd = camera.position.z < -176;
+      sunGroup.visible = !isNight && !inEnd;
+      moonMesh.visible = isNight && !inEnd;
+      sunGroup.position.y = THREE.MathUtils.lerp(sunGroup.position.y, isSunset ? 13 : 26, 0.06);
+      sunHalo.scale.setScalar(1 + Math.sin(t * 1.8) * 0.06);
+      sunMesh.rotation.y = t * 0.12;
+      moonMesh.rotation.y = t * 0.08;
+
+      const targetStarOpacity = inEnd ? 0.92 : isNight ? 0.85 : isSunset ? 0.3 : 0;
+      starMat.opacity = THREE.MathUtils.lerp(starMat.opacity, targetStarOpacity, 0.05);
+
+      // Animate floating Village Enchantment Book & flickering 3D Torches
+      floatingBook.position.y = 3.8 + Math.sin(t * 2.2) * 0.28;
+      floatingBook.rotation.y = t * 0.95;
+      torchFlames.forEach((flame, idx) => {
+        const flicker = 0.88 + Math.sin(t * 11 + idx * 1.7) * 0.16;
+        flame.scale.set(flicker, 0.9 + Math.cos(t * 13 + idx) * 0.22, flicker);
+      });
 
       // Animate clouds, End Crystals, Beacon beam, Nether Portal & Lava
       cloudGroup.children.forEach((cloud, i) => {
         cloud.position.x += dt * (0.4 + (i % 3) * 0.18);
         if (cloud.position.x > 26) cloud.position.x = -26;
       });
-      sunMesh.rotation.y = t * 0.12;
       waterTex.offset.x = t * 0.08;
       lavaTex.offset.y = t * 0.06;
       spawnRelic.position.y = 5.2 + Math.sin(t * 1.8) * 0.4;

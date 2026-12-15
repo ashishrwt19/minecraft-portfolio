@@ -56,6 +56,7 @@ export interface BiomeBannerState {
 export type WeatherMode = 'clear' | 'rain' | 'snow';
 export type GameMode = 'survival' | 'creative';
 export type TouchActionMode = 'mine' | 'build';
+export type ShaderPreset = 'bsl' | 'vibrant' | 'classic';
 
 interface MinecraftGameContextValue {
   activeBiome: string;
@@ -86,6 +87,9 @@ interface MinecraftGameContextValue {
   setGameMode: React.Dispatch<React.SetStateAction<GameMode>>;
   touchActionMode: TouchActionMode;
   setTouchActionMode: React.Dispatch<React.SetStateAction<TouchActionMode>>;
+  shaderPreset: ShaderPreset;
+  setShaderPreset: React.Dispatch<React.SetStateAction<ShaderPreset>>;
+  cycleShaderPreset: () => void;
   chatOpen: boolean;
   setChatOpen: React.Dispatch<React.SetStateAction<boolean>>;
   resumeOpen: boolean;
@@ -139,6 +143,7 @@ export const MinecraftGameProvider: React.FC<{ children: React.ReactNode }> = ({
   const [weather, setWeather] = useState<WeatherMode>('clear');
   const [gameMode, setGameMode] = useState<GameMode>('survival');
   const [touchActionMode, setTouchActionMode] = useState<TouchActionMode>('mine');
+  const [shaderPreset, setShaderPreset] = useState<ShaderPreset>('bsl');
 
   const [chatOpen, setChatOpen] = useState<boolean>(false);
   const [resumeOpen, setResumeOpen] = useState<boolean>(false);
@@ -254,6 +259,11 @@ export const MinecraftGameProvider: React.FC<{ children: React.ReactNode }> = ({
   const cycleWeather = useCallback(() => {
     mcAudio.playClick();
     setWeather((prev) => (prev === 'clear' ? 'rain' : prev === 'rain' ? 'snow' : 'clear'));
+  }, []);
+
+  const cycleShaderPreset = useCallback(() => {
+    mcAudio.playClick();
+    setShaderPreset((prev) => (prev === 'bsl' ? 'vibrant' : prev === 'vibrant' ? 'classic' : 'bsl'));
   }, []);
 
   const spawnParticles = useCallback((detail: ParticleBurstDetail) => {
@@ -436,6 +446,9 @@ export const MinecraftGameProvider: React.FC<{ children: React.ReactNode }> = ({
       setGameMode,
       touchActionMode,
       setTouchActionMode,
+      shaderPreset,
+      setShaderPreset,
+      cycleShaderPreset,
       chatOpen,
       setChatOpen,
       resumeOpen,
@@ -489,6 +502,8 @@ export const MinecraftGameProvider: React.FC<{ children: React.ReactNode }> = ({
       cycleWeather,
       gameMode,
       touchActionMode,
+      shaderPreset,
+      cycleShaderPreset,
       chatOpen,
       resumeOpen,
       advancementsOpen,
