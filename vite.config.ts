@@ -2,9 +2,20 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? '/minecraft-portfolio/' : '/',
   plugins: [react(), tailwindcss()],
   server: {
     port: 5175,
   },
-});
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three'],
+          ui: ['lucide-react', 'framer-motion'],
+        },
+      },
+    },
+  },
+}));

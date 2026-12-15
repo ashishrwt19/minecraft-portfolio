@@ -1,6 +1,7 @@
 # Ashish Rawat — 3D Minecraft Biome Portfolio
 
 > **Associate Lead Engineer & Module Product Owner · Appricus IT Solutions**  
+> **Live Site:** https://ashishrwt19.github.io/minecraft-portfolio/  
 > An interactive, playable **3D Minecraft game portfolio** built with **React 19, TypeScript, Three.js, and Tailwind CSS v4** — turning a full engineering resume into a 6-biome 3D voxel adventure with real-time shaders, dynamic Minecraft tool cursors, animated mobs, slash commands, and full mobile Bedrock-style touch controls.
 
 ---
