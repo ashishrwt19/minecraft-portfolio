@@ -41,22 +41,24 @@ export const EndBiome: React.FC = () => {
       data-biome="end"
       data-mc-material="end_stone"
       data-mc-label="The End Citadel"
-      className="pointer-events-none relative px-4 pb-36 pt-24 sm:px-8"
+      className="pointer-events-none relative px-3 pb-36 pt-20 sm:px-8 sm:pt-24"
     >
-      <div className="pointer-events-auto mx-auto w-full max-w-6xl">
+      <div className="pointer-events-auto mx-auto w-full max-w-6xl min-w-0">
         {/* Biome Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8 sm:gap-4">
           <div
             data-mc-material="beacon"
             data-mc-label="Emerald Beacon Monument"
-            className="mc-hud-panel flex items-center gap-4 border-[#5efce8]/55 px-5 py-3"
+            className="mc-hud-panel flex min-w-0 items-center gap-3 border-[#5efce8]/55 px-3.5 py-2.5 sm:gap-4 sm:px-5 sm:py-3"
           >
-            <MiniVoxelCube topKey="beacon" sideKey="beacon" size={38} />
-            <div>
-              <p className="font-pixel text-[9px] tracking-widest text-[#d48cff]">
-                BIOME 06 · THE END CITADEL &amp; BEACON
+            <div className="shrink-0">
+              <MiniVoxelCube topKey="beacon" sideKey="beacon" size={34} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-pixel text-[8px] leading-relaxed tracking-wider text-[#d48cff] sm:text-[9px]">
+                BIOME 06 · THE END CITADEL
               </p>
-              <h2 className="mt-1 font-pixel text-lg text-white sm:text-2xl">
+              <h2 className="mt-1 break-words font-pixel text-sm leading-snug text-white sm:text-2xl">
                 ACTIVATE THE BEACON
               </h2>
             </div>
@@ -72,23 +74,23 @@ export const EndBiome: React.FC = () => {
         </div>
 
         {/* Authentic Minecraft Beacon Interface */}
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
           <div
             data-mc-material="purpur"
             data-mc-label="End Beacon GUI"
-            className="relative overflow-hidden border-4 border-[#4d2f6e] bg-[#120b1f]/94 p-6 shadow-[0_14px_0_rgba(0,0,0,0.8)] sm:p-8 lg:col-span-8"
+            className="relative min-w-0 overflow-hidden border-4 border-[#4d2f6e] bg-[#120b1f]/94 p-4 shadow-[0_14px_0_rgba(0,0,0,0.8)] sm:p-8 lg:col-span-8"
           >
             <div
               className="pointer-events-none absolute -top-10 right-12 h-64 w-24 bg-gradient-to-b from-[#5efce8]/30 via-[#5efce8]/10 to-transparent blur-xl"
               aria-hidden="true"
             />
 
-            <div className="flex items-center gap-2 font-pixel text-[10px] text-[#5efce8]">
+            <div className="flex items-center gap-2 font-pixel text-[9px] text-[#5efce8] sm:text-[10px]">
               <EmeraldPixelIcon size={18} />
               <span>BEACON SIGNAL · DIRECT CHANNELS</span>
             </div>
 
-            <h3 className="mt-3 font-pixel text-xl leading-relaxed text-white sm:text-2xl">
+            <h3 className="mt-3 break-words font-pixel text-base leading-relaxed text-white sm:text-2xl">
               LET’S BUILD YOUR NEXT WORLD.
             </h3>
             <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-white/80 sm:text-base">
@@ -97,11 +99,11 @@ export const EndBiome: React.FC = () => {
             </p>
 
             {/* Primary Beacon Slots */}
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div
                 data-mc-material="end_stone"
                 data-mc-label="Email Beacon Slot"
-                className="flex items-center justify-between gap-2 border-2 border-[#5efce8]/50 bg-[#1a122b] p-3.5"
+                className="flex min-w-0 items-center justify-between gap-2 border-2 border-[#5efce8]/50 bg-[#1a122b] p-3"
               >
                 <a
                   href={`mailto:${PROFILE.email}`}
@@ -170,7 +172,7 @@ export const EndBiome: React.FC = () => {
           </div>
 
           {/* Right: World Stats & Final Relics */}
-          <div className="flex flex-col justify-between gap-4 lg:col-span-4">
+          <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-4">
             <div
               data-mc-material="end_stone"
               data-mc-label="World Expedition Stats"

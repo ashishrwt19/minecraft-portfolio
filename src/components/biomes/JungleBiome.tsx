@@ -117,9 +117,9 @@ export const JungleBiome: React.FC = () => {
       data-biome="jungle"
       data-mc-material="moss"
       data-mc-label="Lush Crafting Stronghold"
-      className="pointer-events-none relative px-4 py-24 sm:px-8"
+      className="pointer-events-none relative px-3 py-20 sm:px-8 sm:py-24"
     >
-      <div className="pointer-events-auto mx-auto w-full max-w-6xl">
+      <div className="pointer-events-auto mx-auto w-full max-w-6xl min-w-0">
         {/* Biome Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div
@@ -157,7 +157,7 @@ export const JungleBiome: React.FC = () => {
           ref={altarRef}
           data-mc-material="obsidian"
           data-mc-label="Skill Enchanting Table"
-          className="mb-6 border-4 border-[#1b1b20] bg-[#c6c6c6] p-3 text-[#262626] shadow-[inset_3px_3px_0_#ffffff,inset_-3px_-3px_0_#555555,0_14px_0_rgba(0,0,0,0.75)] sm:p-6"
+          className="mb-6 scroll-mt-20 border-4 border-[#1b1b20] bg-[#c6c6c6] p-3 text-[#262626] shadow-[inset_3px_3px_0_#ffffff,inset_-3px_-3px_0_#555555,0_14px_0_rgba(0,0,0,0.75)] sm:p-6"
         >
           {/* Enchanting Table Header */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#7c7c7c] pb-3">
@@ -173,9 +173,9 @@ export const JungleBiome: React.FC = () => {
           </div>
 
           {/* Authentic Minecraft Enchanting Table Dual-Pane Interface */}
-          <div className="grid items-stretch gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 lg:grid-cols-12">
             {/* Left Pedestal: Floating 3D Enchanting Table + Slotted Skill + Lapis Slot */}
-            <div className="flex flex-col items-center justify-between border-2 border-t-[#373737] border-l-[#373737] border-r-white border-b-white bg-[#231833] p-5 text-center text-white shadow-[inset_0_0_28px_rgba(168,85,247,0.3)] lg:col-span-5">
+            <div className="flex min-w-0 flex-col items-center justify-between border-2 border-t-[#373737] border-l-[#373737] border-r-white border-b-white bg-[#231833] p-4 text-center text-white shadow-[inset_0_0_28px_rgba(168,85,247,0.3)] sm:p-5 lg:col-span-5">
               <div className="flex flex-col items-center">
                 <div className="mb-3">
                   <MiniVoxelCube
@@ -223,7 +223,7 @@ export const JungleBiome: React.FC = () => {
             </div>
 
             {/* Right Pane: 3 Classic Minecraft Rune Enchantment Bars */}
-            <div className="flex flex-col justify-between gap-2.5 lg:col-span-7">
+            <div className="flex min-w-0 flex-col justify-between gap-2.5 lg:col-span-7">
               {SKILL_ENCHANT_TIERS.map((tier, idx) => {
                 const isApplied = slottedEnchant?.id === tier.id;
                 return (
@@ -411,9 +411,9 @@ export const JungleBiome: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid items-center gap-6 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <div className="mx-auto grid max-w-[300px] grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-1 items-center gap-4 sm:gap-6 md:grid-cols-12">
+            <div className="min-w-0 md:col-span-5">
+              <div className="mx-auto grid max-w-[280px] grid-cols-3 gap-1.5 sm:max-w-[300px]">
                 {recipe.grid.map((ingredient, i) => (
                   <div
                     key={`${recipe.id}-${i}`}
@@ -430,10 +430,12 @@ export const JungleBiome: React.FC = () => {
             </div>
 
             <div className="flex justify-center md:col-span-2">
-              <div className="font-pixel text-2xl text-[#4a4a4a] md:text-3xl">➜</div>
+              <div className="rotate-90 font-pixel text-xl text-[#4a4a4a] md:rotate-0 md:text-3xl">
+                ➜
+              </div>
             </div>
 
-            <div className="md:col-span-5">
+            <div className="min-w-0 md:col-span-5">
               <div className="border-2 border-t-[#373737] border-l-[#373737] border-r-white border-b-white bg-[#231936] p-4 text-white shadow-[inset_0_0_24px_rgba(168,85,247,0.35)]">
                 <div className="flex items-center gap-3">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[#a86eff] bg-[#36205c]">

@@ -143,7 +143,7 @@ export const MineableRelicBlock: React.FC<MineableRelicBlockProps> = ({
         key={`${id}-unlocked`}
         data-mc-material={material}
         data-mc-label={`Unlocked: ${rewardTitle}`}
-        className={`flex items-center justify-between gap-2.5 border-2 border-[#5ee84b]/80 bg-[#0d1f12]/94 px-3 py-2.5 text-left shadow-[0_4px_0_rgba(0,0,0,0.65)] ${className}`}
+        className={`flex w-full min-w-0 items-center justify-between gap-2.5 border-2 border-[#5ee84b]/80 bg-[#0d1f12]/94 px-3 py-2.5 text-left shadow-[0_4px_0_rgba(0,0,0,0.65)] ${className}`}
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#5ee84b] bg-[#16381c] text-[#7dff6b]">
@@ -188,7 +188,7 @@ export const MineableRelicBlock: React.FC<MineableRelicBlockProps> = ({
       onPointerMove={(e) => {
         posRef.current = { x: e.clientX, y: e.clientY };
       }}
-      className={`group relative flex items-center gap-3 border-2 border-white/25 bg-[#12161f]/88 px-3 py-2.5 text-left shadow-[0_4px_0_rgba(0,0,0,0.7)] backdrop-blur-xs transition-transform hover:border-white/75 ${
+      className={`group relative flex w-full min-w-0 items-center gap-3 border-2 border-white/25 bg-[#12161f]/88 px-3 py-2.5 text-left shadow-[0_4px_0_rgba(0,0,0,0.7)] backdrop-blur-xs transition-transform hover:border-white/75 ${
         shaking ? 'scale-95 translate-x-[1px]' : ''
       } ${className}`}
     >

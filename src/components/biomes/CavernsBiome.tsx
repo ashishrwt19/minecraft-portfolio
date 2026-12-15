@@ -18,22 +18,24 @@ export const CavernsBiome: React.FC = () => {
       data-biome="caverns"
       data-mc-material="deepslate"
       data-mc-label="Deepslate Diamond Caverns"
-      className="pointer-events-none relative px-4 py-24 sm:px-8"
+      className="pointer-events-none relative px-3 py-20 sm:px-8 sm:py-24"
     >
-      <div className="pointer-events-auto mx-auto w-full max-w-6xl">
+      <div className="pointer-events-auto mx-auto w-full max-w-6xl min-w-0">
         {/* Biome Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8 sm:gap-4">
           <div
             data-mc-material="diamond_ore"
             data-mc-label="Diamond Cavern Sign"
-            className="mc-hud-panel flex items-center gap-4 border-[#4aedd9]/50 px-5 py-3"
+            className="mc-hud-panel flex min-w-0 items-center gap-3 border-[#4aedd9]/50 px-3.5 py-2.5 sm:gap-4 sm:px-5 sm:py-3"
           >
-            <MiniVoxelCube topKey="diamond_ore" sideKey="diamond_ore" size={38} />
-            <div>
-              <p className="font-pixel text-[9px] tracking-widest text-[#4aedd9]">
-                BIOME 03 · DEEPSLATE DIAMOND CAVERNS (Y = -58)
+            <div className="shrink-0">
+              <MiniVoxelCube topKey="diamond_ore" sideKey="diamond_ore" size={34} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-pixel text-[8px] leading-relaxed tracking-wider text-[#4aedd9] sm:text-[9px]">
+                BIOME 03 · DEEPSLATE CAVERNS (Y = -58)
               </p>
-              <h2 className="mt-1 font-pixel text-lg text-white sm:text-2xl">
+              <h2 className="mt-1 break-words font-pixel text-sm leading-snug text-white sm:text-2xl">
                 ADVANCEMENTS · CAREER TREE
               </h2>
             </div>
@@ -63,7 +65,7 @@ export const CavernsBiome: React.FC = () => {
           <div
             data-mc-material="deepslate"
             data-mc-label="Advancement Tree Wall"
-            className="border-4 border-[#2b2b33] p-4 sm:p-6"
+            className="min-w-0 overflow-hidden border-4 border-[#2b2b33] p-3 sm:p-6"
             style={{
               backgroundImage: `linear-gradient(rgba(10,14,22,0.78), rgba(10,14,22,0.84)), url(${deepslateBg})`,
               backgroundSize: '48px 48px',
@@ -71,7 +73,7 @@ export const CavernsBiome: React.FC = () => {
             }}
           >
             {/* Interactive Horizontal Advancement Progression Tree (Chronological Left → Right) */}
-            <div className="relative mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="relative mb-5 grid grid-cols-1 gap-2.5 sm:mb-6 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               {/* Connecting Golden Advancement Line */}
               <div
                 className="pointer-events-none absolute left-10 right-10 top-1/2 hidden h-1 -translate-y-1/2 bg-gradient-to-r from-[#9c9c9c] via-[#fcee4b] to-[#4aedd9] opacity-65 lg:block"
@@ -93,9 +95,9 @@ export const CavernsBiome: React.FC = () => {
                       mcAudio.playClick();
                       setSelectedIdx(origIdx);
                     }}
-                    className={`relative z-10 flex flex-col items-start border-[3px] p-3 text-left transition-all ${
+                    className={`relative z-10 flex min-w-0 flex-col items-start border-[3px] p-3 text-left transition-all ${
                       isSelected
-                        ? 'scale-[1.03] border-[#ffe866] bg-[#182633] shadow-[0_0_20px_rgba(74,237,217,0.35)]'
+                        ? 'border-[#ffe866] bg-[#182633] shadow-[0_0_20px_rgba(74,237,217,0.35)] sm:scale-[1.03]'
                         : 'border-[#5a5f70] bg-[#141924]/92 hover:border-white/80 hover:bg-[#1b2230]'
                     }`}
                   >
@@ -127,8 +129,8 @@ export const CavernsBiome: React.FC = () => {
             </div>
 
             {/* Selected Advancement Detailed Quest Scroll */}
-            <div className="grid gap-5 lg:grid-cols-12">
-              <div className="border-2 border-white/15 bg-[#0d121c]/94 p-5 sm:p-6 lg:col-span-8">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+              <div className="min-w-0 overflow-hidden border-2 border-white/15 bg-[#0d121c]/94 p-4 sm:p-6 lg:col-span-8">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -194,7 +196,7 @@ export const CavernsBiome: React.FC = () => {
               </div>
 
               {/* Right Column: Mineable Cavern Ore Vein */}
-              <div className="flex flex-col justify-between gap-3 lg:col-span-4">
+              <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-4">
                 <div className="border-2 border-[#4aedd9]/35 bg-[#0e1924]/92 p-4">
                   <p className="font-pixel text-[9px] text-[#4aedd9]">CAVERN ORE VEIN</p>
                   <p className="mt-1.5 font-body text-xs leading-relaxed text-white/80">

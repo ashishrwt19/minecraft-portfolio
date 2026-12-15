@@ -35,22 +35,24 @@ export const ForestBiome: React.FC = () => {
       data-biome="forest"
       data-mc-material="dirt"
       data-mc-label="Oak Library Village"
-      className="pointer-events-none relative px-4 py-24 sm:px-8"
+      className="pointer-events-none relative px-3 py-20 sm:px-8 sm:py-24"
     >
-      <div className="pointer-events-auto mx-auto w-full max-w-6xl">
+      <div className="pointer-events-auto mx-auto w-full max-w-6xl min-w-0">
         {/* Biome Banner */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8 sm:gap-4">
           <div
             data-mc-material="bookshelf"
             data-mc-label="Oak Library Banner"
-            className="mc-hud-panel flex items-center gap-4 border-[#6e4c2a] px-5 py-3"
+            className="mc-hud-panel flex min-w-0 items-center gap-3 border-[#6e4c2a] px-3.5 py-2.5 sm:gap-4 sm:px-5 sm:py-3"
           >
-            <MiniVoxelCube topKey="oak_planks" sideKey="bookshelf" size={38} />
-            <div>
-              <p className="font-pixel text-[9px] tracking-widest text-[#f5d24c]">
+            <div className="shrink-0">
+              <MiniVoxelCube topKey="oak_planks" sideKey="bookshelf" size={34} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-pixel text-[8px] leading-relaxed tracking-wider text-[#f5d24c] sm:text-[9px]">
                 BIOME 02 · OAK LIBRARY VILLAGE
               </p>
-              <h2 className="mt-1 font-pixel text-lg text-white sm:text-2xl">
+              <h2 className="mt-1 break-words font-pixel text-sm leading-snug text-white sm:text-2xl">
                 BOOK OF ORIGIN &amp; EDUCATION
               </h2>
             </div>
@@ -70,11 +72,11 @@ export const ForestBiome: React.FC = () => {
         <div
           data-mc-material="oak_planks"
           data-mc-label="Book & Quill Chronicle"
-          className="grid overflow-hidden border-[5px] border-[#3d2612] bg-[#f4e8c6] text-[#2b1e12] shadow-[inset_0_0_0_4px_#d8c28f,0_14px_0_rgba(0,0,0,0.7)] lg:grid-cols-12"
+          className="grid grid-cols-1 overflow-hidden border-[5px] border-[#3d2612] bg-[#f4e8c6] text-[#2b1e12] shadow-[inset_0_0_0_4px_#d8c28f,0_14px_0_rgba(0,0,0,0.7)] lg:grid-cols-12"
         >
           {/* Left Page: Origin Story */}
-          <div className="border-b-4 border-[#c9b17b] p-6 sm:p-8 lg:col-span-7 lg:border-b-0 lg:border-r-4">
-            <div className="flex items-center justify-between border-b-2 border-[#c7ae77] pb-2">
+          <div className="min-w-0 border-b-4 border-[#c9b17b] p-4 sm:p-8 lg:col-span-7 lg:border-b-0 lg:border-r-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#c7ae77] pb-2">
               <span className="font-pixel text-[9px] text-[#7a3c12]">PAGE 1 OF 2 · ORIGIN</span>
               <span className="font-mc text-sm text-[#6b4f2d]">Signed by {PROFILE.name}</span>
             </div>
@@ -129,9 +131,9 @@ export const ForestBiome: React.FC = () => {
           </div>
 
           {/* Right Page: Academic Archives */}
-          <div className="flex flex-col justify-between bg-[#efe0b8] p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between border-b-2 border-[#c7ae77] pb-2">
+          <div className="flex min-w-0 flex-col justify-between bg-[#efe0b8] p-4 sm:p-8 lg:col-span-5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#c7ae77] pb-2">
                 <span className="font-pixel text-[9px] text-[#7a3c12]">
                   PAGE 2 OF 2 · EDUCATION
                 </span>
